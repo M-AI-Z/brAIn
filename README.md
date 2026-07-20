@@ -7,9 +7,11 @@ inspect structured decision evidence, and improve the design.
 The project is being prepared for the OpenAI Build Week Devpost hackathon in the
 Education category. Its single initial vertical slice is **The Door Keeper**:
 a learner can configure, challenge, inspect, compare, and refine a guard agent
-at a doorway. G-004 adds The Curiosity Engine: every investigation starts with
+at a doorway. The Curiosity Engine makes every investigation start with
 a prediction, reveals evidence before explanation, records discoveries in a
-persistent notebook, and expands an evidence-earned Knowledge Graph.
+persistent, browsable notebook, and expands a connected evidence-earned
+Knowledge Graph. After three investigations, a deterministic Research
+Reflection summarizes how the learner's predictions evolved.
 
 **brAIn doesn't reward being right. It rewards learning why.** Research XP is
 earned only for completing a new investigation, comparing evidence, and first
@@ -99,7 +101,7 @@ the configured main scene for two frames.
 
 The launch should show a branded top-down room with a cyan player, amber
 guardian, protected red doorway, and five workflow modes. It prints
-`brAIn G-004 Curiosity Engine launched`. The headless check verifies startup but
+`brAIn G-005 Wonder & Reflection launched`. The headless check verifies startup but
 not movement or visual readability.
 
 ### Controls and scenario
@@ -120,7 +122,9 @@ not movement or visual readability.
 - **Investigation:** `G` starts the Balanced-to-Overprotective route or opens
   the next question after a recorded investigation; `Esc` dismisses guidance.
 - **Research Lab:** in Improve, `I` shows the current investigation, `N` opens
-  the persistent Research Notebook, and `K` opens the Knowledge Graph.
+  the persistent Research Notebook, and `K` opens the Knowledge Graph. In the
+  notebook, `,` and `.` browse history; in the graph, Up/Down selects concepts.
+  `F` revisits the Research Reflection after three investigations.
 
 ### Canonical demo route
 
@@ -172,6 +176,8 @@ From the repository root:
 & 'C:\Users\User\Downloads\Godot_v4.6.3-stable_win64.exe\Godot_v4.6.3-stable_win64_console.exe' --headless --rendering-method gl_compatibility --path . --script res://tests/run_g002_tests.gd
 & 'C:\Users\User\Downloads\Godot_v4.6.3-stable_win64.exe\Godot_v4.6.3-stable_win64_console.exe' --headless --rendering-method gl_compatibility --path . --script res://tests/run_g003a_tests.gd
 & 'C:\Users\User\Downloads\Godot_v4.6.3-stable_win64.exe\Godot_v4.6.3-stable_win64_console.exe' --headless --rendering-method gl_compatibility --path . --script res://tests/run_g004_tests.gd
+powershell -NoProfile -ExecutionPolicy Bypass -File tools/run-godot-checks.ps1 -Check G005
+powershell -NoProfile -ExecutionPolicy Bypass -File tools/run-godot-checks.ps1 -Check G005Demo
 pwsh -NoProfile -File tools/validate.ps1
 # Windows PowerShell alternative:
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/validate.ps1

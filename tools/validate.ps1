@@ -51,6 +51,9 @@ $requiredFiles = @(
   'game/learning/research_engine.gd',
   'game/learning/research_notebook.gd',
   'game/learning/knowledge_graph.gd',
+  'game/learning/research_reflection.gd',
+  'game/presentation/wonder_state.gd',
+  'game/presentation/laboratory_audio.gd',
   'tests/run_g001_tests.gd',
   'tests/run_g002_tests.gd',
   'tests/run_g003a_tests.gd',
@@ -58,6 +61,9 @@ $requiredFiles = @(
   'tests/run_g003b_demo_driver.gd',
   'tests/run_g004_tests.gd',
   'tests/run_g004_interaction_checks.gd',
+  'tests/run_g005_tests.gd',
+  'tests/run_g005_demo_driver.gd',
+  'tests/run_g005_interaction_checks.gd',
   'export_presets.cfg',
   'tools/run-godot-checks.ps1',
   'tools/build-windows-release.ps1',
@@ -82,6 +88,7 @@ $requiredFiles = @(
   'docs/GOALS/G-003A-interaction-validation.md',
   'docs/GOALS/G-003B-submission-readiness.md',
   'docs/GOALS/G-004-curiosity-engine.md',
+  'docs/GOALS/G-005-wonder-reflection.md',
   'docs/JUDGE_TESTING.md',
   'docs/DEVPOST_SUBMISSION.md',
   'docs/VIDEO_SCRIPT.md',
@@ -89,7 +96,8 @@ $requiredFiles = @(
   'docs/DECISIONS/0002-g002-evidence-first-learning-boundary.md',
   'docs/DECISIONS/0003-g002-bounded-experiment-records.md',
   'docs/DECISIONS/0004-g003a-state-observed-guide.md',
-  'docs/DECISIONS/0005-g004-evidence-earned-progression.md'
+  'docs/DECISIONS/0005-g004-evidence-earned-progression.md',
+  'docs/DECISIONS/0006-g005-evidence-bound-wonder.md'
 )
 
 $requiredDirectories = @(
@@ -278,6 +286,20 @@ if ($script:Failures.Count -eq 0) {
   }
   Test-Requirement ($g004Interaction -match 'g004-rendered-notebook') 'G-004 rendered audit must isolate its persistence fixture.'
 
+  $g005Tests = Get-RepositoryText 'tests/run_g005_tests.gd'
+  foreach ($coverage in @('_test_reflection', '_test_wonder_state', '_test_audio', 'changes their mind', 'LOOP_DISABLED')) {
+    Test-Requirement ($g005Tests -match [regex]::Escape($coverage)) "G-005 deterministic tests are missing coverage: $coverage"
+  }
+  $g005Demo = Get-RepositoryText 'tests/run_g005_demo_driver.gd'
+  foreach ($demoMarker in @('Input.parse_input_event', '_run_investigation(presentation, 1)', '_run_investigation(presentation, 2)', '_run_investigation(presentation, 3)', 'reflection_visible')) {
+    Test-Requirement ($g005Demo -match [regex]::Escape($demoMarker)) "G-005 public-input driver is missing: $demoMarker"
+  }
+  $g005Interaction = Get-RepositoryText 'tests/run_g005_interaction_checks.gd'
+  foreach ($interactionId in 1..9) {
+    Test-Requirement ($g005Interaction -match ('"W{0:d2}"' -f $interactionId)) ("G-005 rendered audit is missing W{0:d2}." -f $interactionId)
+  }
+  Test-Requirement ($g005Interaction -match 'frame_post_draw') 'G-005 rendered audit must capture rendered frames.'
+
   $godotHelper = Get-RepositoryText 'tools/run-godot-checks.ps1'
   Test-Requirement ($godotHelper -match '_console\.exe') 'Godot automation helper must select the console executable.'
   Test-Requirement ($godotHelper -match "EditorImport.*--headless.*--editor.*--path.*--quit") 'Godot helper must use the approved headless editor/import command.'
@@ -287,6 +309,9 @@ if ($script:Failures.Count -eq 0) {
   Test-Requirement ($godotHelper -match "G003AInteraction.*--rendering-method.*gl_compatibility.*run_g003a_interaction_checks") 'G-003A rendered audit must force Compatibility and use the bounded interaction script.'
   Test-Requirement ($godotHelper -match "G004.*--headless.*--rendering-method.*gl_compatibility.*run_g004_tests") 'G-004 domain tests must remain headless and force Compatibility.'
   Test-Requirement ($godotHelper -match "G004Interaction.*--rendering-method.*gl_compatibility.*run_g004_interaction_checks") 'G-004 rendered audit must force Compatibility and use its bounded script.'
+  Test-Requirement ($godotHelper -match "G005.*--headless.*--rendering-method.*gl_compatibility.*run_g005_tests") 'G-005 deterministic tests must remain headless and force Compatibility.'
+  Test-Requirement ($godotHelper -match "G005Demo.*--headless.*--rendering-method.*gl_compatibility.*run_g005_demo_driver") 'G-005 public-input driver must remain headless and force Compatibility.'
+  Test-Requirement ($godotHelper -match "G005Interaction.*--rendering-method.*gl_compatibility.*run_g005_interaction_checks") 'G-005 rendered audit must force Compatibility and use its bounded script.'
 
   $exportPreset = Get-RepositoryText 'export_presets.cfg'
   Test-Requirement ($exportPreset -match 'name="Windows Desktop"') 'Release preset must define Windows Desktop.'
@@ -302,6 +327,7 @@ if ($script:Failures.Count -eq 0) {
 
   $releaseTester = Get-RepositoryText 'tools/test-windows-release.ps1'
   Test-Requirement ($releaseTester -match "--headless.*--rendering-method.*gl_compatibility.*--quit-after.*'2'") 'Exported-build test must be bounded, headless, and force Compatibility.'
+  Test-Requirement ($releaseTester -match 'brAIn G-005 Wonder & Reflection launched') 'Exported-build test must require the G-005 launch marker.'
 
   $g003bDemo = Get-RepositoryText 'tests/run_g003b_demo_driver.gd'
   foreach ($demoMarker in @('Input.parse_input_event', '_run_canonical_flow(presentation, 1)', '_run_canonical_flow(presentation, 2)', 'Overprotective did not warn earlier', 'guide_complete')) {

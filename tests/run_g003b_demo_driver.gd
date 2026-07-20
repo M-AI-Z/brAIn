@@ -15,7 +15,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	var notebook_path := "user://g004-public-driver-notebook.json"
+	var notebook_path := "res://.godot/g004-public-driver-notebook.json"
 	if FileAccess.file_exists(notebook_path):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(notebook_path))
 	var presentation := Presentation.new()
@@ -47,6 +47,10 @@ func _run() -> void:
 	_expect(not str(latest.get("next_experiment", "")).is_empty(), "Completed public investigation lacks its next experiment.")
 	_expect(FileAccess.file_exists(notebook_path), "Research Notebook was not persisted after investigation.")
 
+	if presentation._ambience_audio != null:
+		presentation._ambience_audio.stop()
+	if presentation._unlock_audio != null:
+		presentation._unlock_audio.stop()
 	presentation.queue_free()
 	await process_frame
 	if FileAccess.file_exists(notebook_path):

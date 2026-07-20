@@ -7,7 +7,7 @@ const GuardianPolicy := preload("res://game/simulation/guardian_policy.gd")
 const Presentation := preload("res://game/presentation/main.gd")
 
 const OUTPUT_DIRECTORY := "res://.godot/g004-interaction"
-const NOTEBOOK_PATH := "user://g004-rendered-notebook.json"
+const NOTEBOOK_PATH := "res://.godot/g004-rendered-notebook.json"
 const EXPECTED_SIZE := Vector2i(1280, 720)
 
 var _checks: Array[Dictionary] = []

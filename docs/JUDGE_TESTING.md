@@ -29,7 +29,13 @@ The expected first screen is a four-card onboarding overlay. `Esc` skips it and
    Research XP for investigation/comparison/concepts, and recommends one next
    experiment.
 7. Press `N` to inspect the persistent Research Notebook, then `K` to inspect
-   the 5/7 expanded Knowledge Graph.
+   the 5/7 connected Knowledge Graph. Up/Down selects a concept; comma/period
+   browse notebook history.
+
+Each completed comparison briefly publishes its evidenced discovery. After
+three investigations, press `F` to revisit the deterministic Research
+Reflection, which summarizes actual supported, partial, and contradicted
+history. This is evidence-derived local copy, not model output.
 
 At the same approximately 350 px observation point, Balanced observes while
 Overprotective warns. This is deterministic policy behavior, not generated text.
@@ -60,5 +66,6 @@ Use Godot 4.6.3 stable. On Windows, launch the project with Compatibility:
 
 The project includes deterministic G-001/G-002 suites, a focused G-003A suite,
 a two-pass 48-assertion public-input demo driver, a 64-assertion Curiosity
-Engine suite, and bounded 30-check legacy plus 20-check G-004
+Engine suite, G-005 deterministic and three-flow drivers, and bounded 30-check
+legacy plus 20-check G-004 and 9-check G-005
 Compatibility-rendered interaction audits.

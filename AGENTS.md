@@ -6,7 +6,7 @@ These rules apply to the entire brAIn repository.
 
 - Preserve the loop: **Build → Simulate → Experience → Inspect → Improve**.
 - The only initial vertical slice is **The Door Keeper**.
-- G-003A, G-003B, and G-004 are complete. Do not start another goal or add
+- G-003A, G-003B, G-004, and G-005 are complete. Do not start another goal or add
   multiplayer, accounts, online services, currencies, inventory, broader
   sandbox/scenario architecture, or post-hackathon features without explicit
   later authorisation.

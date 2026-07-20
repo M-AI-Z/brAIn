@@ -55,6 +55,9 @@ the Build -> Simulate -> Experience -> Inspect -> Improve loop. Learners can:
 - persist questions, hypotheses, evidence, conclusions, concepts, and
   learning-only Research XP in a local notebook;
 - expand a seven-node Knowledge Graph and receive one controlled next experiment.
+- browse earlier notebook discoveries and inspect explicit concept connections;
+- see an evidence-specific publication moment, then receive a deterministic
+  Research Reflection after three investigations.
 
 The complete path runs locally with no API key, account, network, telemetry, or
 paid service.
@@ -72,6 +75,11 @@ shows measured trigger evidence before classification or explanation, awards an
 idempotent non-spendable XP ledger only for investigation/comparison/first
 concept unlocks, and saves a bounded offline notebook under Godot's local user
 storage. Correctness, clicks, and time do not affect progression.
+
+Wonder & Reflection stays downstream of that ledger: a short publication card,
+subtle original procedural audio, browsable entries, connected graph, and a
+three-investigation reflection add meaning without changing simulation truth or
+creating a grind loop.
 
 GPT-5.6 is represented by a replaceable, disabled explanation-provider contract,
 bounded request schema, output validation, mock success/failure tests, and local
@@ -105,8 +113,9 @@ separation.
 - A question -> hypothesis -> evidence -> conclusion -> next-experiment research loop.
 - A deterministic Balanced-to-Overprotective experiment with recorded evidence.
 - Offline explanations for three audiences and an optional-model safety boundary.
-- Fifty Compatibility-rendered checks, 286 deterministic regression assertions,
-  and a 48-assertion public-input driver that completes the investigation twice.
+- Compatibility-rendered evidence through G-005, deterministic regression
+  suites, and a public-input driver that completes three investigations and
+  restores their reflection in a fresh application state.
 - A reproducible Windows x86-64 release with judge instructions and SHA-256
   manifests.
 - No downloaded media, external library, secret, account, or network dependency.

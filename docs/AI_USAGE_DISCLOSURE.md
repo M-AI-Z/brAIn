@@ -73,3 +73,12 @@ and Compatibility-rendered evidence. A rendered audit exposed no production
 layout defect; one source-order test helper was corrected and rerun. No hosted
 model call, network transport, external media, dependency, account, telemetry,
 currency, loot, or broader scenario system was added.
+
+## G-005 update
+
+Codex implemented evidence-bound discovery presentation, connected graph
+rendering, notebook browsing, deterministic reflection, original procedural
+audio synthesis, three-investigation public-input automation, rendered capture,
+and release/documentation updates. Captured frames are classified as rendered
+evidence, not human judgment. No hosted model, downloaded asset, external
+dependency, network action, or new simulation behavior was introduced.

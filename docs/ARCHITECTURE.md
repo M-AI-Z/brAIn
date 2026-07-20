@@ -102,3 +102,15 @@ seven-node Door Keeper catalog whose unlock candidates come only from recorded
 concept evidence and controlled comparison—not presentation clicks or model
 text. The presentation may render and navigate these records, but simulation
 truth remains upstream and unchanged.
+
+## G-005 presentation and reflection boundary
+
+`research_reflection.gd` derives a bounded reflection only from three or more
+completed notebook entries and unlocked concept IDs. It counts supported,
+partial, and contradicted outcomes and never reads scene state, time, network,
+or generated prose. Identical history produces identical reflection copy.
+
+`wonder_state.gd` owns presentation-only publication timers, notebook paging,
+graph selection, and restrained node/entry pulses. `laboratory_audio.gd`
+synthesizes an original local ambience loop and one non-looping discovery cue.
+Neither can mutate simulation, research classification, XP, or persistence.

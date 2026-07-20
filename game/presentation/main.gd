@@ -11,6 +11,8 @@ const ExplanationService := preload("res://game/learning/explanation_service.gd"
 const ExperimentManager := preload("res://game/learning/experiment_manager.gd")
 const ResearchEngine := preload("res://game/learning/research_engine.gd")
 const DemoUXState := preload("res://game/presentation/demo_ux_state.gd")
+const WonderState := preload("res://game/presentation/wonder_state.gd")
+const LaboratoryAudio := preload("res://game/presentation/laboratory_audio.gd")
 
 const VIEWPORT_SIZE := Vector2(1280.0, 720.0)
 const OUTER_ROOM := Rect2(80.0, 120.0, 820.0, 520.0)
@@ -47,6 +49,9 @@ var research_notebook_path := "user://research_notebook.json"
 var _research_view_index := 0
 var _research_text_entry := false
 var _research_text_buffer := ""
+var _wonder := WonderState.new()
+var _unlock_audio: AudioStreamPlayer
+var _ambience_audio: AudioStreamPlayer
 var _ux := DemoUXState.new()
 var _feedback_message := "LOCAL OFFLINE [ACTIVE] • GPT-5.6 [UNAVAILABLE]"
 var _feedback_ticks := 240
@@ -58,12 +63,16 @@ const AUDIENCE_KEY := KEY_Q
 
 func _ready() -> void:
 	_research_engine.load_notebook(research_notebook_path)
-	print("brAIn G-004 Curiosity Engine launched")
+	_wonder.refresh_reflection(_research_engine.notebook.entries, _research_engine.notebook.unlocked_concept_ids)
+	if DisplayServer.get_name() != "headless":
+		_setup_laboratory_audio()
+	print("brAIn G-005 Wonder & Reflection launched")
 	_observe_guide()
 	queue_redraw()
 
 
 func _physics_process(_delta: float) -> void:
+	_wonder.tick()
 	if not _ux.onboarding_visible and not _research_engine.requires_hypothesis() and (_mode_index == 1 or _mode_index == 2):
 		_simulation.step(_read_player_input())
 		_observe_guide()
@@ -95,8 +104,23 @@ func _handle_key_event(event: InputEventKey) -> bool:
 		_ux.onboarding_reopen()
 		_set_feedback("Help reopened.")
 		return true
+	if _wonder.reflection_visible:
+		if event.keycode == KEY_ENTER or event.keycode == KEY_KP_ENTER or event.keycode == KEY_ESCAPE or event.keycode == KEY_F:
+			_wonder.dismiss_reflection()
+			_set_feedback("Reflection kept in your notebook. The next question is yours.")
+		return true
 	if _research_engine.requires_hypothesis():
 		_handle_research_prompt_key(event)
+		return true
+	if event.keycode == KEY_F:
+		if _wonder.open_reflection():
+			_set_feedback("Research Reflection opened from your evidence history.")
+		else:
+			_set_feedback("Reflection develops after three recorded investigations.")
+		return true
+	if _wonder.publication_ticks > 0 and event.keycode == KEY_SPACE:
+		_wonder.dismiss_publication()
+		_set_feedback("Publication archived in the Research Notebook.")
 		return true
 	if event.keycode == KEY_G:
 		if _research_engine.investigation_complete:
@@ -139,15 +163,31 @@ func _handle_key_event(event: InputEventKey) -> bool:
 	elif _mode_index == 4:
 		if event.keycode == KEY_I:
 			_research_view_index = 0
+			_wonder.view_changed()
 			_set_feedback("Investigation evidence opened.")
 			return true
 		if event.keycode == KEY_N:
 			_research_view_index = 1
+			_wonder.notebook_offset = 0
+			_wonder.view_changed()
 			_set_feedback("Persistent Research Notebook opened.")
 			return true
 		if event.keycode == KEY_K:
 			_research_view_index = 2
+			_wonder.view_changed()
 			_set_feedback("Knowledge Graph opened.")
+			return true
+		if _research_view_index == 1 and event.keycode == KEY_COMMA:
+			_wonder.browse_notebook(1, _research_engine.notebook.entries.size())
+			_set_feedback("Earlier investigation opened.")
+			return true
+		if _research_view_index == 1 and event.keycode == KEY_PERIOD:
+			_wonder.browse_notebook(-1, _research_engine.notebook.entries.size())
+			_set_feedback("Later investigation opened.")
+			return true
+		if _research_view_index == 2 and (event.keycode == KEY_UP or event.keycode == KEY_DOWN):
+			_wonder.select_graph(-1 if event.keycode == KEY_UP else 1, _research_engine.knowledge_nodes().size())
+			_set_feedback("Concept relationship selected.")
 			return true
 		_handle_improve_key(event)
 		var improve_feedback := _feedback_message
@@ -159,6 +199,7 @@ func _handle_key_event(event: InputEventKey) -> bool:
 
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, VIEWPORT_SIZE), COLOR_BACKGROUND)
+	_draw_laboratory_atmosphere()
 	_draw_header()
 	_draw_room()
 	_draw_entities()
@@ -170,11 +211,15 @@ func _draw() -> void:
 		_draw_onboarding()
 	elif _research_engine.requires_hypothesis():
 		_draw_research_prompt()
+	elif _wonder.reflection_visible:
+		_draw_research_reflection()
+	elif _wonder.publication_ticks > 0:
+		_draw_publication_card()
 
 
 func _draw_header() -> void:
 	_text("brAIn", Vector2(80.0, 58.0), 34, COLOR_TEXT)
-	_text("THE CURIOSITY ENGINE  /  DOOR KEEPER RESEARCH LAB", Vector2(80.0, 88.0), 16, COLOR_ACCENT)
+	_text("WONDER & REFLECTION  /  DOOR KEEPER RESEARCH LAB", Vector2(80.0, 88.0), 16, COLOR_ACCENT)
 	for index in MODES.size():
 		var tab_rect := Rect2(80.0 + index * 164.0, 96.0, 156.0, 24.0)
 		draw_rect(tab_rect, Color("17304a") if index == _mode_index else Color("0b1728"))
@@ -427,12 +472,19 @@ func _draw_investigation_view() -> void:
 func _draw_notebook_view() -> void:
 	var notebook = _research_engine.notebook
 	_text("RESEARCH NOTEBOOK   %d XP" % notebook.research_xp, Vector2(956.0, 205.0), 12, COLOR_ACCENT)
-	_text("Investigations recorded: %d/50" % notebook.entries.size(), Vector2(956.0, 228.0), 10, COLOR_MUTED)
-	var entry := notebook.latest_entry()
+	_text("Investigations: %d/50   , PREV   . NEXT" % notebook.entries.size(), Vector2(956.0, 228.0), 9, COLOR_MUTED)
+	var entry := _wonder.notebook_entry(notebook.entries)
 	if entry.is_empty():
 		_draw_wrapped_text("No conclusion is recorded yet. Compare evidence to record an investigation; an unsupported hypothesis earns the same investigation XP.", Vector2(956.0, 270.0), 270.0, 11, COLOR_TEXT, 5)
 		return
-	_text("LATEST  %s" % entry["outcome_classification"], Vector2(956.0, 265.0), 11, _outcome_color(str(entry["outcome_classification"])))
+	var page: int = notebook.entries.size() - _wonder.notebook_offset
+	var important: bool = str(entry["outcome_classification"]) == "Contradicted by Evidence" or entry["concepts"].size() >= 3
+	if _wonder.notebook_offset == 0 and _wonder.new_entry_ticks > 0:
+		var glow := 0.35 + 0.25 * sin(float(_wonder.new_entry_ticks) * 0.22)
+		draw_rect(Rect2(948.0, 242.0, 280.0, 350.0), Color(0.27, 0.88, 0.76, glow), false, 2.0)
+	_text("ENTRY %d/%d  %s" % [page, notebook.entries.size(), entry["outcome_classification"]], Vector2(956.0, 265.0), 11, _outcome_color(str(entry["outcome_classification"])))
+	if important:
+		_text("* IMPORTANT DISCOVERY", Vector2(956.0, 284.0), 9, Color("ffd166"))
 	_text("QUESTION", Vector2(956.0, 293.0), 10, COLOR_MUTED)
 	_draw_wrapped_text(str(entry["research_question"]), Vector2(956.0, 311.0), 270.0, 10, COLOR_TEXT, 2)
 	_text("HYPOTHESIS", Vector2(956.0, 355.0), 10, COLOR_MUTED)
@@ -448,17 +500,35 @@ func _draw_notebook_view() -> void:
 func _draw_knowledge_view() -> void:
 	var nodes := _research_engine.knowledge_nodes()
 	_text("KNOWLEDGE GRAPH  %d/%d UNLOCKED" % [_research_engine.notebook.unlocked_concept_ids.size(), nodes.size()], Vector2(956.0, 204.0), 11, COLOR_ACCENT)
-	var y := 230.0
-	for node in nodes:
+	_text("UP / DOWN revisit concepts", Vector2(956.0, 222.0), 8, COLOR_MUTED)
+	var positions: Array[Vector2] = [Vector2(1080, 255), Vector2(1010, 310), Vector2(1150, 310), Vector2(975, 370), Vector2(1045, 370), Vector2(1135, 370), Vector2(1210, 370)]
+	var by_id := {}
+	for index in nodes.size():
+		by_id[str(nodes[index]["id"])] = index
+	for index in nodes.size():
+		for prerequisite in nodes[index]["prerequisites"]:
+			if by_id.has(str(prerequisite)):
+				var parent_index: int = by_id[str(prerequisite)]
+				var connected := bool(nodes[index]["unlocked"]) and bool(nodes[parent_index]["unlocked"])
+				draw_line(positions[parent_index], positions[index], COLOR_ACCENT.darkened(0.35) if connected else COLOR_WALL, 2.0)
+	for index in nodes.size():
+		var node: Dictionary = nodes[index]
 		var unlocked := bool(node["unlocked"])
-		_text("%s %s" % ["[UNLOCKED]" if unlocked else "[LOCKED]", node["title"]], Vector2(956.0, y), 10, COLOR_TEXT if unlocked else COLOR_MUTED)
-		y += 17.0
-		if unlocked:
-			_draw_wrapped_text(str(node["summary"]), Vector2(966.0, y), 260.0, 8, COLOR_MUTED, 2)
-		else:
-			var prerequisites: Array = node["prerequisites"]
-			_text("requires: %s" % ("record an investigation" if prerequisites.is_empty() else ", ".join(prerequisites)), Vector2(966.0, y), 8, COLOR_MUTED)
-		y += 34.0
+		var pulse := _wonder.node_pulse(str(node["id"]))
+		var radius := 13.0 + pulse * 3.0
+		draw_circle(positions[index], radius, COLOR_ACCENT if unlocked else Color("25334d"))
+		if index == _wonder.selected_graph_index:
+			draw_arc(positions[index], radius + 5.0, 0.0, TAU, 28, Color("ffd166"), 2.0)
+		_text(str(index + 1), positions[index] + Vector2(-4.0, 4.0), 10, COLOR_BACKGROUND if unlocked else COLOR_MUTED)
+	var selected: Dictionary = nodes[clampi(_wonder.selected_graph_index, 0, nodes.size() - 1)]
+	_text("> %s  [%s]" % [selected["title"], "UNLOCKED" if selected["unlocked"] else "LOCKED"], Vector2(956.0, 420.0), 10, COLOR_TEXT if selected["unlocked"] else COLOR_MUTED)
+	_draw_wrapped_text(str(selected["summary"]), Vector2(956.0, 442.0), 270.0, 9, COLOR_MUTED, 3)
+	var unlocked_count: int = _research_engine.notebook.unlocked_concept_ids.size()
+	_text("DISCOVERY PROGRESS", Vector2(956.0, 515.0), 9, COLOR_MUTED)
+	draw_rect(Rect2(956.0, 528.0, 260.0, 8.0), Color("25334d"))
+	draw_rect(Rect2(956.0, 528.0, 260.0 * float(unlocked_count) / float(maxi(1, nodes.size())), 8.0), COLOR_ACCENT)
+	_text("%d concepts remain to discover" % (nodes.size() - unlocked_count), Vector2(956.0, 557.0), 9, COLOR_TEXT)
+	_text("Each connection comes from recorded evidence.", Vector2(956.0, 580.0), 8, COLOR_MUTED)
 
 
 func _draw_controls() -> void:
@@ -721,9 +791,12 @@ func _handle_improve_key(event: InputEventKey) -> void:
 			var research_result := _research_engine.complete_investigation(baseline, target, _latest_comparison)
 			if bool(research_result.get("ok", false)):
 				_research_engine.save_notebook(research_notebook_path)
+				_wonder.publish(research_result, _research_engine.knowledge_nodes(), _research_engine.notebook.entries, _research_engine.notebook.unlocked_concept_ids)
+				if not research_result.get("new_concept_ids", []).is_empty():
+					_play_unlock_sound()
 				_research_view_index = 0
 				_improve_notice = "%s • notebook +%d XP" % [research_result["outcome_classification"], research_result["research_xp_awarded"]]
-				_set_feedback("Evidence classified and recorded. A new experiment is recommended.")
+				_set_feedback("Evidence classified and research published as a reusable discovery.")
 			elif str(research_result.get("error", "")) == "already_completed":
 				_improve_notice = "Investigation already recorded; no repeat XP awarded."
 				_set_feedback("No repeat XP: begin a new question with G.")
@@ -737,6 +810,71 @@ func _handle_improve_key(event: InputEventKey) -> void:
 		_improve_notice = "Record and pin baseline evidence before comparing."
 		_set_feedback("Comparison unavailable: record and pin evidence first.")
 	queue_redraw()
+
+
+func _setup_laboratory_audio() -> void:
+	_unlock_audio = AudioStreamPlayer.new()
+	_unlock_audio.stream = LaboratoryAudio.create_unlock_stream()
+	_unlock_audio.volume_db = -8.0
+	add_child(_unlock_audio)
+	_ambience_audio = AudioStreamPlayer.new()
+	_ambience_audio.stream = LaboratoryAudio.create_ambience_stream()
+	_ambience_audio.volume_db = -28.0
+	add_child(_ambience_audio)
+	_ambience_audio.play()
+
+
+func _play_unlock_sound() -> void:
+	if _unlock_audio != null:
+		_unlock_audio.play()
+
+
+func _draw_laboratory_atmosphere() -> void:
+	for x in range(100, 900, 80):
+		draw_line(Vector2(x, 130), Vector2(x, 630), Color(0.18, 0.31, 0.46, 0.09), 1.0)
+	for y in range(150, 640, 60):
+		draw_line(Vector2(90, y), Vector2(890, y), Color(0.18, 0.31, 0.46, 0.07), 1.0)
+	for index in 6:
+		var phase := float((_wonder.motion_tick * (index + 1) + index * 97) % 720) / 720.0
+		var point := Vector2(130.0 + index * 132.0, 600.0 - phase * 430.0)
+		draw_circle(point, 1.5 + float(index % 2), Color(0.27, 0.88, 0.76, 0.12))
+
+
+func _draw_publication_card() -> void:
+	var publication := _wonder.publication
+	if publication.is_empty():
+		return
+	var enter_progress := clampf(float(WonderState.PUBLICATION_TICKS - _wonder.publication_ticks) / 18.0, 0.0, 1.0)
+	var card := Rect2(145.0, 255.0 + (1.0 - enter_progress) * 18.0, 650.0, 245.0)
+	draw_rect(card, Color("0b1728"))
+	draw_rect(card, COLOR_ACCENT, false, 3.0)
+	_text(str(publication["title"]), card.position + Vector2(28.0, 38.0), 20, COLOR_ACCENT)
+	_text("CONCEPT UNLOCKED", card.position + Vector2(28.0, 68.0), 10, COLOR_MUTED)
+	_text(str(publication["concept_title"]), card.position + Vector2(28.0, 92.0), 18, COLOR_TEXT)
+	_text("EVIDENCE", card.position + Vector2(28.0, 122.0), 10, COLOR_MUTED)
+	_draw_wrapped_text(str(publication["evidence"]), card.position + Vector2(28.0, 142.0), 590.0, 11, COLOR_TEXT, 2)
+	_text("WHY IT MATTERS", card.position + Vector2(28.0, 177.0), 10, COLOR_MUTED)
+	_draw_wrapped_text(str(publication["why_it_matters"]), card.position + Vector2(28.0, 197.0), 500.0, 10, COLOR_TEXT, 2)
+	_text("+%d RESEARCH XP" % int(publication["xp_earned"]), card.position + Vector2(500.0, 91.0), 13, Color("ffd166"))
+	if bool(publication["important"]):
+		_text("IMPORTANT DISCOVERY", card.position + Vector2(475.0, 120.0), 9, Color("ffd166"))
+	_text("SPACE  archive to notebook", card.position + Vector2(420.0, 222.0), 9, COLOR_MUTED)
+
+
+func _draw_research_reflection() -> void:
+	var reflection := _wonder.reflection
+	draw_rect(Rect2(Vector2.ZERO, VIEWPORT_SIZE), Color(0.02, 0.05, 0.10, 0.92))
+	var card := Rect2(180.0, 105.0, 920.0, 510.0)
+	draw_rect(card, Color("101b2f"))
+	draw_rect(card, Color("ffd166"), false, 3.0)
+	_text(str(reflection.get("title", "Your Research Reflection")), Vector2(230.0, 160.0), 27, Color("ffd166"))
+	_draw_wrapped_text(str(reflection.get("opening", "")), Vector2(230.0, 200.0), 820.0, 15, COLOR_TEXT, 3)
+	_text(str(reflection.get("outcome_summary", "")), Vector2(230.0, 270.0), 13, COLOR_ACCENT)
+	_draw_wrapped_text(str(reflection.get("evolution", "")), Vector2(230.0, 310.0), 820.0, 14, COLOR_TEXT, 3)
+	_text(str(reflection.get("mastery_summary", "")), Vector2(230.0, 385.0), 13, COLOR_ACCENT)
+	_draw_wrapped_text(str(reflection.get("encouragement", "")), Vector2(230.0, 430.0), 820.0, 14, COLOR_TEXT, 3)
+	_draw_wrapped_text(str(reflection.get("closing", "")), Vector2(230.0, 510.0), 820.0, 15, Color("ffd166"), 3)
+	_text("ENTER  return to the lab   /   F  revisit anytime", Vector2(690.0, 585.0), 10, COLOR_MUTED)
 
 
 func _state_color() -> Color:

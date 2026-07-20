@@ -21,13 +21,13 @@ do not edit around an unexplained state.
 | 1:30–1:48 | Build: P once, Enter; replay | "Now I apply Overprotective and replay the same approach. Applying resets simulation state while preserving the new policy. Its larger warning range triggers sooner." |
 | 1:48–2:08 | Reach warning; Improve: E then C | "Overprotective warns at about 420 pixels. I record and compare. The panel shows both measured distances first, then classifies my prediction as Contradicted by Evidence." |
 | 2:08–2:28 | Hold outcome, XP, and next experiment | "Contradiction is described as a useful discovery, not failure. Research XP comes only from the investigation, comparison, and first concept unlocks. Repeated clicks earn nothing. One controlled next experiment is recommended immediately." |
-| 2:28–2:43 | Press N, then K | "The persistent Research Notebook stores the question, hypothesis, evidence, conclusion, concepts, and XP. The Knowledge Graph expands five evidenced AI concepts while unrelated nodes remain locked." |
-| 2:43–2:55 | Return to room/provider line | "Codex helped build and validate this loop. GPT-5.6 remains an optional disabled explanation contract; the complete game works offline and no model can alter simulation truth." |
+| 2:28–2:43 | Publication card, then press N and K | "The discovery is published from measured evidence, stored in a browsable notebook, and connected to five earned AI concepts. Nothing unlocks from clicks or elapsed time." |
+| 2:43–2:55 | Show a prevalidated three-investigation Reflection capture | "After several investigations, brAIn reflects how evidence changed my predictions. Codex helped validate it; GPT-5.6 remains optional and disabled, so simulation truth stays offline." |
 
 ## Fallback route
 
 If keyboard movement timing is inconsistent while recording, use the verified
-rendered captures in `.godot/g003a-interaction` as brief still inserts while
+rendered captures in `.godot/g005-interaction` as brief still inserts while
 keeping the voiceover unchanged. Do not imply those frames are a separate live
 run. The preferred route remains one continuous exported-build capture.
 

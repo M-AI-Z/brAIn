@@ -74,3 +74,17 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/run-godot-checks.ps1 -
 
 Its seven ignored 1280x720 captures and 20-check JSON report are written to
 `.godot/g004-interaction`. Both G-004 drivers are excluded from export.
+
+G-005 adds a 33-assertion deterministic suite, a three-investigation public-
+input driver, and one bounded Compatibility-rendered audit:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File tools/run-godot-checks.ps1 -Check G005
+powershell -NoProfile -ExecutionPolicy Bypass -File tools/run-godot-checks.ps1 -Check G005Demo
+powershell -NoProfile -ExecutionPolicy Bypass -File tools/run-godot-checks.ps1 -Check G005Interaction
+```
+
+The drivers verify publication, bounded motion and audio, notebook browsing,
+graph navigation, three outcome classes, evidence-derived reflection,
+persistence, and six distinct 1280x720 states. Test scripts remain excluded
+from export and write fixtures/captures only under `.godot`.

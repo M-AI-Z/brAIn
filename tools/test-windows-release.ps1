@@ -14,13 +14,15 @@ if (-not (Test-Path -LiteralPath $releaseExecutable -PathType Leaf)) {
 
 $logPath = Join-Path $RepositoryRoot '.godot\automation-exported-build.log'
 $arguments = @('--headless', '--rendering-method', 'gl_compatibility', '--quit-after', '2', '--log-file', $logPath)
-$process = Start-Process -FilePath $releaseExecutable -ArgumentList $arguments -Wait -PassThru -NoNewWindow
-$exitCode = $process.ExitCode
+$quotedArguments = $arguments | ForEach-Object { '"' + ($_ -replace '"', '\"') + '"' }
+$commandLine = 'start "" /wait "' + $releaseExecutable + '" ' + ($quotedArguments -join ' ')
+& cmd.exe /d /c $commandLine
+$exitCode = $LASTEXITCODE
 if ($exitCode -ne 0) {
   exit $exitCode
 }
 $logText = Get-Content -Raw -LiteralPath $logPath
-if ($logText -notmatch 'brAIn G-004 Curiosity Engine launched') {
+if ($logText -notmatch 'brAIn G-005 Wonder & Reflection launched') {
   throw 'Exported build did not print the expected main-scene launch marker.'
 }
 if ($logText -match 'SCRIPT ERROR|WARNING:|ERROR:') {

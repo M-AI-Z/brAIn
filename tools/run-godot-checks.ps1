@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
-  [ValidateSet('Version', 'G001', 'G002', 'G003A', 'G003AInteraction', 'G003BDemo', 'G004', 'G004Interaction', 'EditorImport', 'MainLaunch')]
+  [ValidateSet('Version', 'G001', 'G002', 'G003A', 'G003AInteraction', 'G003BDemo', 'G004', 'G004Interaction', 'G005', 'G005Demo', 'G005Interaction', 'EditorImport', 'MainLaunch')]
   [string]$Check = 'G002',
   [string]$RepositoryRoot = '',
   [string]$ConsoleExecutable = 'C:\Users\User\Downloads\Godot_v4.6.3-stable_win64.exe\Godot_v4.6.3-stable_win64_console.exe'
@@ -32,6 +32,9 @@ $arguments = switch ($Check) {
   'G003BDemo' { @('--headless', '--rendering-method', 'gl_compatibility', '--path', $RepositoryRoot, '--script', 'res://tests/run_g003b_demo_driver.gd') }
   'G004' { @('--headless', '--rendering-method', 'gl_compatibility', '--path', $RepositoryRoot, '--script', 'res://tests/run_g004_tests.gd') }
   'G004Interaction' { @('--rendering-method', 'gl_compatibility', '--path', $RepositoryRoot, '--script', 'res://tests/run_g004_interaction_checks.gd') }
+  'G005' { @('--headless', '--rendering-method', 'gl_compatibility', '--path', $RepositoryRoot, '--script', 'res://tests/run_g005_tests.gd') }
+  'G005Demo' { @('--headless', '--rendering-method', 'gl_compatibility', '--path', $RepositoryRoot, '--script', 'res://tests/run_g005_demo_driver.gd') }
+  'G005Interaction' { @('--rendering-method', 'gl_compatibility', '--path', $RepositoryRoot, '--script', 'res://tests/run_g005_interaction_checks.gd') }
   'EditorImport' { @('--headless', '--editor', '--path', $RepositoryRoot, '--quit') }
   'MainLaunch' { @('--headless', '--path', $RepositoryRoot, '--quit-after', '2') }
 }

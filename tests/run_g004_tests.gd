@@ -107,7 +107,7 @@ func _test_knowledge_graph(evidence: Dictionary) -> void:
 
 
 func _test_persistence(evidence: Dictionary) -> void:
-	var path := "user://g004-notebook-test.json"
+	var path := "res://.godot/g004-notebook-test.json"
 	if FileAccess.file_exists(path):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	var engine := ResearchEngine.new()
@@ -155,7 +155,7 @@ func _test_notebook_bound(evidence: Dictionary) -> void:
 		notebook.record_investigation(entry)
 	_expect(notebook.entries.size() == ResearchNotebook.MAX_ENTRIES, "Persistent notebook exceeded its 50-entry bound.")
 	_expect(notebook.completed_investigation_ids.size() == ResearchNotebook.MAX_ENTRIES, "Completed-ID ledger exceeded the notebook bound.")
-	var path := "user://g004-bounded-notebook-test.json"
+	var path := "res://.godot/g004-bounded-notebook-test.json"
 	notebook.save_to_path(path)
 	var restored := ResearchEngine.new()
 	restored.load_notebook(path)
