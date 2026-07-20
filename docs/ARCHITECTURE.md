@@ -114,3 +114,16 @@ or generated prose. Identical history produces identical reflection copy.
 graph selection, and restrained node/entry pulses. `laboratory_audio.gd`
 synthesizes an original local ambience loop and one non-looping discovery cue.
 Neither can mutate simulation, research classification, XP, or persistence.
+
+## G-006 Scientist's Journey and report boundary
+
+`scientist_journey.gd` consumes the bounded notebook ledger and fixed Knowledge
+Graph catalog. It deterministically derives profile metrics, a chronological
+five-stage timeline, level descriptor, discoveries, remaining concepts,
+recommendations, growth summary, and final reflection. It does not read
+presentation, simulation, time, randomness, model, or network state.
+
+`research_report.gd` only serializes that derived dictionary into escaped,
+self-contained HTML. The presentation owns the explicit `X` export action and
+default `user://brAIn-research-report.html` path. Export cannot award XP,
+unlock concepts, alter history, launch a browser, or send data.

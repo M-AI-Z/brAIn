@@ -52,6 +52,8 @@ $requiredFiles = @(
   'game/learning/research_notebook.gd',
   'game/learning/knowledge_graph.gd',
   'game/learning/research_reflection.gd',
+  'game/learning/scientist_journey.gd',
+  'game/learning/research_report.gd',
   'game/presentation/wonder_state.gd',
   'game/presentation/laboratory_audio.gd',
   'tests/run_g001_tests.gd',
@@ -64,6 +66,9 @@ $requiredFiles = @(
   'tests/run_g005_tests.gd',
   'tests/run_g005_demo_driver.gd',
   'tests/run_g005_interaction_checks.gd',
+  'tests/run_g006_tests.gd',
+  'tests/run_g006_journey_driver.gd',
+  'tests/run_g006_interaction_checks.gd',
   'export_presets.cfg',
   'tools/run-godot-checks.ps1',
   'tools/build-windows-release.ps1',
@@ -89,6 +94,7 @@ $requiredFiles = @(
   'docs/GOALS/G-003B-submission-readiness.md',
   'docs/GOALS/G-004-curiosity-engine.md',
   'docs/GOALS/G-005-wonder-reflection.md',
+  'docs/GOALS/G-006-scientists-journey.md',
   'docs/JUDGE_TESTING.md',
   'docs/DEVPOST_SUBMISSION.md',
   'docs/VIDEO_SCRIPT.md',
@@ -97,7 +103,8 @@ $requiredFiles = @(
   'docs/DECISIONS/0003-g002-bounded-experiment-records.md',
   'docs/DECISIONS/0004-g003a-state-observed-guide.md',
   'docs/DECISIONS/0005-g004-evidence-earned-progression.md',
-  'docs/DECISIONS/0006-g005-evidence-bound-wonder.md'
+  'docs/DECISIONS/0006-g005-evidence-bound-wonder.md',
+  'docs/DECISIONS/0007-g006-local-scientist-report.md'
 )
 
 $requiredDirectories = @(
@@ -300,6 +307,28 @@ if ($script:Failures.Count -eq 0) {
   }
   Test-Requirement ($g005Interaction -match 'frame_post_draw') 'G-005 rendered audit must capture rendered frames.'
 
+  $scientistJourney = Get-RepositoryText 'game/learning/scientist_journey.gd'
+  foreach ($journeyMarker in @('investigations_completed', 'hypotheses_tested', 'supported_count', 'partial_count', 'contradicted_count', 'concepts_discovered', 'research_xp', 'evidence_records_reviewed', 'timeline', 'remaining_concepts', 'future_investigations', 'continually improving their understanding')) {
+    Test-Requirement ($scientistJourney -match [regex]::Escape($journeyMarker)) "G-006 Scientist's Journey is missing: $journeyMarker"
+  }
+  $researchReport = Get-RepositoryText 'game/learning/research_report.gd'
+  foreach ($reportMarker in @('Scientist Profile', 'Research Timeline', 'Knowledge Graph Progress', 'Key discoveries', 'Remaining concepts', 'Future Recommended Investigations', 'Final Reflection', 'Generated locally')) {
+    Test-Requirement ($researchReport -match [regex]::Escape($reportMarker)) "G-006 Research Report is missing: $reportMarker"
+  }
+  $g006Tests = Get-RepositoryText 'tests/run_g006_tests.gd'
+  foreach ($coverage in @('_test_journey', '_test_report', 'without completed investigations', 'safely escape', 'not deterministic')) {
+    Test-Requirement ($g006Tests -match [regex]::Escape($coverage)) "G-006 tests are missing coverage: $coverage"
+  }
+  $g006Journey = Get-RepositoryText 'tests/run_g006_journey_driver.gd'
+  foreach ($driverMarker in @('Input.parse_input_event', 'KEY_F', 'KEY_RIGHT', 'KEY_X', 'Fresh application state')) {
+    Test-Requirement ($g006Journey -match [regex]::Escape($driverMarker)) "G-006 public journey driver is missing: $driverMarker"
+  }
+  $g006Interaction = Get-RepositoryText 'tests/run_g006_interaction_checks.gd'
+  foreach ($interactionId in 1..12) {
+    Test-Requirement ($g006Interaction -match ('"J{0:d2}"' -f $interactionId)) ("G-006 rendered audit is missing J{0:d2}." -f $interactionId)
+  }
+  Test-Requirement ($g006Interaction -match 'frame_post_draw') 'G-006 rendered audit must capture rendered frames.'
+
   $godotHelper = Get-RepositoryText 'tools/run-godot-checks.ps1'
   Test-Requirement ($godotHelper -match '_console\.exe') 'Godot automation helper must select the console executable.'
   Test-Requirement ($godotHelper -match "EditorImport.*--headless.*--editor.*--path.*--quit") 'Godot helper must use the approved headless editor/import command.'
@@ -312,6 +341,9 @@ if ($script:Failures.Count -eq 0) {
   Test-Requirement ($godotHelper -match "G005.*--headless.*--rendering-method.*gl_compatibility.*run_g005_tests") 'G-005 deterministic tests must remain headless and force Compatibility.'
   Test-Requirement ($godotHelper -match "G005Demo.*--headless.*--rendering-method.*gl_compatibility.*run_g005_demo_driver") 'G-005 public-input driver must remain headless and force Compatibility.'
   Test-Requirement ($godotHelper -match "G005Interaction.*--rendering-method.*gl_compatibility.*run_g005_interaction_checks") 'G-005 rendered audit must force Compatibility and use its bounded script.'
+  Test-Requirement ($godotHelper -match "G006.*--headless.*--rendering-method.*gl_compatibility.*run_g006_tests") 'G-006 deterministic tests must remain headless and force Compatibility.'
+  Test-Requirement ($godotHelper -match "G006Journey.*--headless.*--rendering-method.*gl_compatibility.*run_g006_journey_driver") 'G-006 journey driver must remain headless and force Compatibility.'
+  Test-Requirement ($godotHelper -match "G006Interaction.*--rendering-method.*gl_compatibility.*run_g006_interaction_checks") 'G-006 rendered audit must force Compatibility and use its bounded script.'
 
   $exportPreset = Get-RepositoryText 'export_presets.cfg'
   Test-Requirement ($exportPreset -match 'name="Windows Desktop"') 'Release preset must define Windows Desktop.'
@@ -327,7 +359,7 @@ if ($script:Failures.Count -eq 0) {
 
   $releaseTester = Get-RepositoryText 'tools/test-windows-release.ps1'
   Test-Requirement ($releaseTester -match "--headless.*--rendering-method.*gl_compatibility.*--quit-after.*'2'") 'Exported-build test must be bounded, headless, and force Compatibility.'
-  Test-Requirement ($releaseTester -match 'brAIn G-005 Wonder & Reflection launched') 'Exported-build test must require the G-005 launch marker.'
+  Test-Requirement ($releaseTester -match "brAIn G-006 Scientist's Journey launched") 'Exported-build test must require the G-006 launch marker.'
 
   $g003bDemo = Get-RepositoryText 'tests/run_g003b_demo_driver.gd'
   foreach ($demoMarker in @('Input.parse_input_event', '_run_canonical_flow(presentation, 1)', '_run_canonical_flow(presentation, 2)', 'Overprotective did not warn earlier', 'guide_complete')) {

@@ -10,6 +10,8 @@ const ConceptDetector := preload("res://game/learning/learning_concept_detector.
 const ExplanationService := preload("res://game/learning/explanation_service.gd")
 const ExperimentManager := preload("res://game/learning/experiment_manager.gd")
 const ResearchEngine := preload("res://game/learning/research_engine.gd")
+const ScientistJourney := preload("res://game/learning/scientist_journey.gd")
+const ResearchReport := preload("res://game/learning/research_report.gd")
 const DemoUXState := preload("res://game/presentation/demo_ux_state.gd")
 const WonderState := preload("res://game/presentation/wonder_state.gd")
 const LaboratoryAudio := preload("res://game/presentation/laboratory_audio.gd")
@@ -46,10 +48,14 @@ var _latest_comparison: Dictionary = {}
 var _improve_notice := "Record comparable evidence for your investigation."
 var _research_engine := ResearchEngine.new()
 var research_notebook_path := "user://research_notebook.json"
+var research_report_path := "user://brAIn-research-report.html"
 var _research_view_index := 0
 var _research_text_entry := false
 var _research_text_buffer := ""
 var _wonder := WonderState.new()
+var _journey: Dictionary = {}
+var _journey_page: int = 0
+var _last_report_export: Dictionary = {}
 var _unlock_audio: AudioStreamPlayer
 var _ambience_audio: AudioStreamPlayer
 var _ux := DemoUXState.new()
@@ -64,9 +70,10 @@ const AUDIENCE_KEY := KEY_Q
 func _ready() -> void:
 	_research_engine.load_notebook(research_notebook_path)
 	_wonder.refresh_reflection(_research_engine.notebook.entries, _research_engine.notebook.unlocked_concept_ids)
+	_refresh_journey()
 	if DisplayServer.get_name() != "headless":
 		_setup_laboratory_audio()
-	print("brAIn G-005 Wonder & Reflection launched")
+	print("brAIn G-006 Scientist's Journey launched")
 	_observe_guide()
 	queue_redraw()
 
@@ -105,18 +112,27 @@ func _handle_key_event(event: InputEventKey) -> bool:
 		_set_feedback("Help reopened.")
 		return true
 	if _wonder.reflection_visible:
+		if event.keycode == KEY_LEFT or event.keycode == KEY_RIGHT:
+			_journey_page = wrapi(_journey_page + (-1 if event.keycode == KEY_LEFT else 1), 0, 3)
+			_set_feedback("Journey page %d of 3." % (_journey_page + 1))
+			return true
+		if event.keycode == KEY_X:
+			_export_research_report()
+			return true
 		if event.keycode == KEY_ENTER or event.keycode == KEY_KP_ENTER or event.keycode == KEY_ESCAPE or event.keycode == KEY_F:
 			_wonder.dismiss_reflection()
-			_set_feedback("Reflection kept in your notebook. The next question is yours.")
+			_set_feedback("Your Scientist's Journey remains in the notebook. The next question is yours.")
 		return true
 	if _research_engine.requires_hypothesis():
 		_handle_research_prompt_key(event)
 		return true
 	if event.keycode == KEY_F:
-		if _wonder.open_reflection():
-			_set_feedback("Research Reflection opened from your evidence history.")
-		else:
-			_set_feedback("Reflection develops after three recorded investigations.")
+		if bool(_journey.get("ready", false)):
+			_wonder.publication_ticks = 0
+			_wonder.reflection_pending = false
+			_wonder.reflection_visible = true
+			_journey_page = 0
+			_set_feedback("Scientist's Journey opened from your evidence history.")
 		return true
 	if _wonder.publication_ticks > 0 and event.keycode == KEY_SPACE:
 		_wonder.dismiss_publication()
@@ -219,7 +235,7 @@ func _draw() -> void:
 
 func _draw_header() -> void:
 	_text("brAIn", Vector2(80.0, 58.0), 34, COLOR_TEXT)
-	_text("WONDER & REFLECTION  /  DOOR KEEPER RESEARCH LAB", Vector2(80.0, 88.0), 16, COLOR_ACCENT)
+	_text("THE SCIENTIST'S JOURNEY  /  DOOR KEEPER RESEARCH LAB", Vector2(80.0, 88.0), 16, COLOR_ACCENT)
 	for index in MODES.size():
 		var tab_rect := Rect2(80.0 + index * 164.0, 96.0, 156.0, 24.0)
 		draw_rect(tab_rect, Color("17304a") if index == _mode_index else Color("0b1728"))
@@ -792,6 +808,9 @@ func _handle_improve_key(event: InputEventKey) -> void:
 			if bool(research_result.get("ok", false)):
 				_research_engine.save_notebook(research_notebook_path)
 				_wonder.publish(research_result, _research_engine.knowledge_nodes(), _research_engine.notebook.entries, _research_engine.notebook.unlocked_concept_ids)
+				_refresh_journey()
+				if bool(_journey.get("ready", false)):
+					_journey_page = 0
 				if not research_result.get("new_concept_ids", []).is_empty():
 					_play_unlock_sound()
 				_research_view_index = 0
@@ -862,19 +881,93 @@ func _draw_publication_card() -> void:
 
 
 func _draw_research_reflection() -> void:
-	var reflection := _wonder.reflection
 	draw_rect(Rect2(Vector2.ZERO, VIEWPORT_SIZE), Color(0.02, 0.05, 0.10, 0.92))
-	var card := Rect2(180.0, 105.0, 920.0, 510.0)
+	var card := Rect2(80.0, 55.0, 1120.0, 610.0)
 	draw_rect(card, Color("101b2f"))
 	draw_rect(card, Color("ffd166"), false, 3.0)
-	_text(str(reflection.get("title", "Your Research Reflection")), Vector2(230.0, 160.0), 27, Color("ffd166"))
-	_draw_wrapped_text(str(reflection.get("opening", "")), Vector2(230.0, 200.0), 820.0, 15, COLOR_TEXT, 3)
-	_text(str(reflection.get("outcome_summary", "")), Vector2(230.0, 270.0), 13, COLOR_ACCENT)
-	_draw_wrapped_text(str(reflection.get("evolution", "")), Vector2(230.0, 310.0), 820.0, 14, COLOR_TEXT, 3)
-	_text(str(reflection.get("mastery_summary", "")), Vector2(230.0, 385.0), 13, COLOR_ACCENT)
-	_draw_wrapped_text(str(reflection.get("encouragement", "")), Vector2(230.0, 430.0), 820.0, 14, COLOR_TEXT, 3)
-	_draw_wrapped_text(str(reflection.get("closing", "")), Vector2(230.0, 510.0), 820.0, 15, Color("ffd166"), 3)
-	_text("ENTER  return to the lab   /   F  revisit anytime", Vector2(690.0, 585.0), 10, COLOR_MUTED)
+	_text("THE SCIENTIST'S JOURNEY", Vector2(120.0, 105.0), 25, Color("ffd166"))
+	_text("%d / 3" % (_journey_page + 1), Vector2(1110.0, 103.0), 11, COLOR_MUTED)
+	match _journey_page:
+		0:
+			_draw_journey_profile()
+		1:
+			_draw_journey_timeline()
+		_:
+			_draw_journey_final_reflection()
+	_text("LEFT / RIGHT  explore journey     X  EXPORT REPORT     ENTER  return to lab", Vector2(555.0, 642.0), 10, COLOR_MUTED)
+
+
+func _draw_journey_profile() -> void:
+	_text("SCIENTIST PROFILE", Vector2(120.0, 145.0), 11, COLOR_ACCENT)
+	_text(str(_journey.get("profile_title", "Door Keeper AI Researcher")), Vector2(120.0, 178.0), 23, COLOR_TEXT)
+	_text("RESEARCH LEVEL %d  /  %s" % [int(_journey.get("research_level_number", 1)), str(_journey.get("research_level", "Curious Observer"))], Vector2(120.0, 212.0), 14, Color("ffd166"))
+	var metrics := [
+		["INVESTIGATIONS", _journey.get("investigations_completed", 0)],
+		["HYPOTHESES", _journey.get("hypotheses_tested", 0)],
+		["SUPPORTED", _journey.get("supported_count", 0)],
+		["PARTIAL", _journey.get("partial_count", 0)],
+		["CONTRADICTED", _journey.get("contradicted_count", 0)],
+		["CONCEPTS", _journey.get("concepts_discovered", 0)],
+		["EVIDENCE RECORDS", _journey.get("evidence_records_reviewed", 0)],
+		["RESEARCH XP", _journey.get("research_xp", 0)],
+	]
+	for index in metrics.size():
+		var column := index % 4
+		var row := index / 4
+		var box := Rect2(120.0 + column * 255.0, 245.0 + row * 82.0, 230.0, 64.0)
+		draw_rect(box, Color("0b1728"))
+		_text(str(metrics[index][0]), box.position + Vector2(14.0, 20.0), 9, COLOR_MUTED)
+		_text(str(metrics[index][1]), box.position + Vector2(14.0, 49.0), 20, COLOR_ACCENT)
+	_text("HOW YOUR UNDERSTANDING EVOLVED", Vector2(120.0, 445.0), 11, COLOR_ACCENT)
+	_draw_wrapped_text(str(_journey.get("evolution", "")), Vector2(120.0, 478.0), 1020.0, 15, COLOR_TEXT, 4)
+	_text("Your profile records evidence, not a score to grind.", Vector2(120.0, 590.0), 11, COLOR_MUTED)
+
+
+func _draw_journey_timeline() -> void:
+	_text("RESEARCH TIMELINE  /  YOUR OWN INVESTIGATIONS", Vector2(120.0, 142.0), 11, COLOR_ACCENT)
+	var headings := ["QUESTION", "HYPOTHESIS", "EVIDENCE", "CONCLUSION", "CONCEPT UNLOCK"]
+	for column in headings.size():
+		var x := 120.0 + column * 210.0
+		_text(str(headings[column]), Vector2(x, 174.0), 9, COLOR_MUTED)
+		if column < headings.size() - 1:
+			_text(">", Vector2(x + 190.0, 174.0), 12, COLOR_ACCENT)
+	var timeline: Array = _journey.get("timeline", [])
+	if timeline.is_empty():
+		_draw_wrapped_text("Your first investigation is still ahead. Begin with a question, state a hypothesis, then compare evidence.", Vector2(120.0, 255.0), 980.0, 18, COLOR_TEXT, 4)
+	var first_index := maxi(0, timeline.size() - 3)
+	for visible_index in range(first_index, timeline.size()):
+		var milestone: Dictionary = timeline[visible_index]
+		var row := visible_index - first_index
+		var y := 205.0 + row * 132.0
+		_text("#%d" % int(milestone.get("sequence", 0)), Vector2(90.0, y + 18.0), 11, Color("ffd166"))
+		var unlocks: Array = milestone.get("concept_unlocks", [])
+		var values := [str(milestone.get("question", "")), str(milestone.get("hypothesis", "")), str(milestone.get("evidence", "")), "%s. %s" % [milestone.get("outcome", ""), milestone.get("conclusion", "")], "No new concept" if unlocks.is_empty() else ", ".join(unlocks)]
+		for column in values.size():
+			var cell := Rect2(115.0 + column * 210.0, y, 195.0, 112.0)
+			draw_rect(cell, Color("0b1728"))
+			_draw_wrapped_text(str(values[column]), cell.position + Vector2(10.0, 20.0), 175.0, 9, COLOR_TEXT if column != 4 or not unlocks.is_empty() else COLOR_MUTED, 6)
+	_text("Chronology is generated directly from the bounded Research Notebook.", Vector2(120.0, 610.0), 10, COLOR_MUTED)
+
+
+func _draw_journey_final_reflection() -> void:
+	_text("FINAL REFLECTION", Vector2(120.0, 150.0), 12, COLOR_ACCENT)
+	_draw_wrapped_text(str(_journey.get("journey_summary", "")), Vector2(120.0, 195.0), 1020.0, 17, COLOR_TEXT, 5)
+	draw_line(Vector2(120.0, 320.0), Vector2(1160.0, 320.0), COLOR_WALL, 2.0)
+	_draw_wrapped_text(str(_journey.get("final_reflection", "")), Vector2(145.0, 375.0), 970.0, 20, Color("ffd166"), 7)
+	_text("CURIOSITY  /  EXPERIMENTATION  /  EVIDENCE  /  IMPROVED UNDERSTANDING", Vector2(250.0, 570.0), 12, COLOR_ACCENT)
+
+
+func _refresh_journey() -> void:
+	var notebook = _research_engine.notebook
+	_journey = ScientistJourney.create(notebook.entries, notebook.unlocked_concept_ids, notebook.research_xp)
+
+
+func _export_research_report() -> void:
+	_last_report_export = ResearchReport.export_to_path(_journey, research_report_path)
+	if bool(_last_report_export.get("ok", false)):
+		_set_feedback("Local Research Report exported: %s" % ProjectSettings.globalize_path(research_report_path))
+	else:
+		_set_feedback("Research Report could not be exported: %s" % _last_report_export.get("error", "unknown error"))
 
 
 func _state_color() -> Color:

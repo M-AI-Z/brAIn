@@ -11,8 +11,9 @@ renderer pin, secrets policy, no-network rule, and zero external media.
 
 `run-godot-checks.ps1` guards the pinned Windows automation path. It refuses any
 executable whose name does not end in `_console.exe` and provides `Version`,
-`G001`, `G002`, `G003A`, `G003BDemo`, `G004`, `G005`, `G005Demo`, the three
-bounded interaction audits, `EditorImport`, and `MainLaunch` checks. Interaction
+`G001`, `G002`, `G003A`, `G003BDemo`, `G004`, `G005`, `G005Demo`, `G006`,
+`G006Journey`, the four bounded interaction audits, `EditorImport`, and
+`MainLaunch` checks. Interaction
 checks are the only non-headless options: all force Compatibility, capture
 bounded evidence, and terminate themselves.
 

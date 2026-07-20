@@ -10,8 +10,8 @@ a learner can configure, challenge, inspect, compare, and refine a guard agent
 at a doorway. The Curiosity Engine makes every investigation start with
 a prediction, reveals evidence before explanation, records discoveries in a
 persistent, browsable notebook, and expands a connected evidence-earned
-Knowledge Graph. After three investigations, a deterministic Research
-Reflection summarizes how the learner's predictions evolved.
+Knowledge Graph. After three investigations, The Scientist's Journey presents
+an evidence-derived profile, timeline, final reflection, and local report.
 
 **brAIn doesn't reward being right. It rewards learning why.** Research XP is
 earned only for completing a new investigation, comparing evidence, and first
@@ -101,7 +101,7 @@ the configured main scene for two frames.
 
 The launch should show a branded top-down room with a cyan player, amber
 guardian, protected red doorway, and five workflow modes. It prints
-`brAIn G-005 Wonder & Reflection launched`. The headless check verifies startup but
+`brAIn G-006 Scientist's Journey launched`. The headless check verifies startup but
 not movement or visual readability.
 
 ### Controls and scenario
@@ -124,7 +124,8 @@ not movement or visual readability.
 - **Research Lab:** in Improve, `I` shows the current investigation, `N` opens
   the persistent Research Notebook, and `K` opens the Knowledge Graph. In the
   notebook, `,` and `.` browse history; in the graph, Up/Down selects concepts.
-  `F` revisits the Research Reflection after three investigations.
+  `F` opens The Scientist's Journey after three investigations. Left/Right moves
+  between Profile, Timeline, and Final Reflection; `X` exports the local report.
 
 ### Canonical demo route
 
@@ -133,7 +134,10 @@ investigation with `G`. Test Balanced until it warns, inspect the evidence,
 record with `E`, pin with `B`, apply Overprotective, replay, then record and
 compare with `C`. Improve shows measured evidence before the outcome label and
 conclusion. `N` confirms the persistent notebook entry; `K` shows the unlocked
-concepts. The result always recommends one controlled next experiment.
+concepts. The result always recommends one controlled next experiment. After
+three investigations, `F` opens the journey and `X` exports the self-contained
+`user://brAIn-research-report.html` with profile, level, timeline, graph
+progress, discoveries, remaining concepts, recommendations, and reflection.
 
 ### Local and optional guide modes
 
@@ -178,6 +182,8 @@ From the repository root:
 & 'C:\Users\User\Downloads\Godot_v4.6.3-stable_win64.exe\Godot_v4.6.3-stable_win64_console.exe' --headless --rendering-method gl_compatibility --path . --script res://tests/run_g004_tests.gd
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/run-godot-checks.ps1 -Check G005
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/run-godot-checks.ps1 -Check G005Demo
+powershell -NoProfile -ExecutionPolicy Bypass -File tools/run-godot-checks.ps1 -Check G006
+powershell -NoProfile -ExecutionPolicy Bypass -File tools/run-godot-checks.ps1 -Check G006Journey
 pwsh -NoProfile -File tools/validate.ps1
 # Windows PowerShell alternative:
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/validate.ps1

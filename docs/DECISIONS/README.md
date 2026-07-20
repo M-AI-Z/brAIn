@@ -24,3 +24,4 @@ trade-off.
 - `0004-g003a-state-observed-guide.md`
 - `0005-g004-evidence-earned-progression.md`
 - `0006-g005-evidence-bound-wonder.md`
+- `0007-g006-local-scientist-report.md`

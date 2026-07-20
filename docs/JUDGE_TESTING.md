@@ -37,6 +37,10 @@ three investigations, press `F` to revisit the deterministic Research
 Reflection, which summarizes actual supported, partial, and contradicted
 history. This is evidence-derived local copy, not model output.
 
+The ending has three pages. Left/Right moves through Scientist Profile,
+Research Timeline, and Final Reflection. Press `X` to export the self-contained
+local HTML Research Report. No browser, account, or network service is invoked.
+
 At the same approximately 350 px observation point, Balanced observes while
 Overprotective warns. This is deterministic policy behavior, not generated text.
 
@@ -67,5 +71,5 @@ Use Godot 4.6.3 stable. On Windows, launch the project with Compatibility:
 The project includes deterministic G-001/G-002 suites, a focused G-003A suite,
 a two-pass 48-assertion public-input demo driver, a 64-assertion Curiosity
 Engine suite, G-005 deterministic and three-flow drivers, and bounded 30-check
-legacy plus 20-check G-004 and 9-check G-005
+legacy plus 20-check G-004, 9-check G-005, and 12-check G-006
 Compatibility-rendered interaction audits.

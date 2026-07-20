@@ -58,6 +58,10 @@ the Build -> Simulate -> Experience -> Inspect -> Improve loop. Learners can:
 - browse earlier notebook discoveries and inspect explicit concept connections;
 - see an evidence-specific publication moment, then receive a deterministic
   Research Reflection after three investigations.
+- review a Scientist's Journey with exact notebook metrics, a chronological
+  Question-to-Concept timeline, and a calm evidence-derived final reflection;
+- export a self-contained local HTML Research Report without an account,
+  browser integration, or network service.
 
 The complete path runs locally with no API key, account, network, telemetry, or
 paid service.
@@ -80,6 +84,11 @@ Wonder & Reflection stays downstream of that ledger: a short publication card,
 subtle original procedural audio, browsable entries, connected graph, and a
 three-investigation reflection add meaning without changing simulation truth or
 creating a grind loop.
+
+The Scientist's Journey derives a researcher profile, descriptive Research
+Level, complete investigation timeline, discoveries, remaining concepts, and
+future experiments from that same notebook. Its local HTML export escapes
+notebook text and cannot alter or fabricate the ledger it summarizes.
 
 GPT-5.6 is represented by a replaceable, disabled explanation-provider contract,
 bounded request schema, output validation, mock success/failure tests, and local

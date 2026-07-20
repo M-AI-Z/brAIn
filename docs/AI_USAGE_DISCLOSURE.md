@@ -82,3 +82,12 @@ audio synthesis, three-investigation public-input automation, rendered capture,
 and release/documentation updates. Captured frames are classified as rendered
 evidence, not human judgment. No hosted model, downloaded asset, external
 dependency, network action, or new simulation behavior was introduced.
+
+## G-006 update
+
+Codex implemented and validated the deterministic Scientist's Journey, the
+notebook-derived timeline, the self-contained local HTML Research Report, the
+three-page final presentation, public-input automation, rendered evidence, and
+documentation. Generated examples use synthetic bounded fixtures and are not
+presented as human achievements. No hosted model, network action, downloaded
+asset, external dependency, or new simulation behavior was added.

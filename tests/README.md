@@ -88,3 +88,16 @@ The drivers verify publication, bounded motion and audio, notebook browsing,
 graph navigation, three outcome classes, evidence-derived reflection,
 persistence, and six distinct 1280x720 states. Test scripts remain excluded
 from export and write fixtures/captures only under `.godot`.
+
+G-006 adds exact journey/report derivation, public navigation/export, and
+Compatibility-rendered ending validation:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File tools/run-godot-checks.ps1 -Check G006
+powershell -NoProfile -ExecutionPolicy Bypass -File tools/run-godot-checks.ps1 -Check G006Journey
+powershell -NoProfile -ExecutionPolicy Bypass -File tools/run-godot-checks.ps1 -Check G006Interaction
+```
+
+It verifies requested counts, timeline provenance, honest empty-state export,
+safe HTML escaping, deterministic report hashing, three-page public
+navigation, explicit export, fresh-state restoration, and rendered layout.
