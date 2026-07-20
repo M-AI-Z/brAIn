@@ -40,6 +40,7 @@ The hackathon vertical slice is The Door Keeper. A first-use guide introduces
 the Build -> Simulate -> Experience -> Inspect -> Improve loop. Learners can:
 
 - edit observation, warning, blocking, priority, confidence, and memory settings;
+- choose or write a hypothesis before an investigation reveals evidence;
 - apply one of three bounded policy profiles;
 - move a player through a readable room toward a protected doorway;
 - see deterministic guardian transitions and structured decision evidence;
@@ -48,7 +49,12 @@ the Build -> Simulate -> Experience -> Inspect -> Improve loop. Learners can:
 - record a Balanced run, pin it as baseline, apply Overprotective, replay the
   same evidence point, and compare outcomes;
 - learn why a larger warning range can produce earlier interventions and false
-  positives.
+  positives;
+- classify the hypothesis as Supported, Partially Supported, or Contradicted by
+  Evidence without punishing an incorrect prediction;
+- persist questions, hypotheses, evidence, conclusions, concepts, and
+  learning-only Research XP in a local notebook;
+- expand a seven-node Knowledge Graph and receive one controlled next experiment.
 
 The complete path runs locally with no API key, account, network, telemetry, or
 paid service.
@@ -60,6 +66,12 @@ and structured evidence are independent from drawing and explanations. Policy
 decisions are fixed-step, bounded, resettable, and reproducible. A local
 template provider turns recorded evidence into Student, Teacher, or Professional
 language without changing simulation state.
+
+The Curiosity Engine consumes immutable experiment records after simulation. It
+shows measured trigger evidence before classification or explanation, awards an
+idempotent non-spendable XP ledger only for investigation/comparison/first
+concept unlocks, and saves a bounded offline notebook under Godot's local user
+storage. Correctness, clicks, and time do not affect progression.
 
 GPT-5.6 is represented by a replaceable, disabled explanation-provider contract,
 bounded request schema, output validation, mock success/failure tests, and local
@@ -90,10 +102,11 @@ separation.
 ## Accomplishments
 
 - A complete Build -> Simulate -> Experience -> Inspect -> Improve learning loop.
+- A question -> hypothesis -> evidence -> conclusion -> next-experiment research loop.
 - A deterministic Balanced-to-Overprotective experiment with recorded evidence.
 - Offline explanations for three audiences and an optional-model safety boundary.
-- A 30-check rendered audit, 222 deterministic regression assertions, and a
-  34-assertion public-input driver that completes the demo twice.
+- Fifty Compatibility-rendered checks, 286 deterministic regression assertions,
+  and a 48-assertion public-input driver that completes the investigation twice.
 - A reproducible Windows x86-64 release with judge instructions and SHA-256
   manifests.
 - No downloaded media, external library, secret, account, or network dependency.

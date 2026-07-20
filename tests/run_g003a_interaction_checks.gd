@@ -34,8 +34,8 @@ func _run() -> void:
 
 	_check("I01", "Onboarding opens before simulation", presentation._ux.onboarding_visible and presentation._ux.onboarding_step == 0 and presentation._simulation.simulation_tick == 0, "rendered frame + direct state", "01-onboarding.png; visible step 1/4; simulation_tick=0", "Frame supports layout; direct state proves the pause.")
 	var onboarding_copy := JSON.stringify(presentation._ux.ONBOARDING_STEPS)
-	_check("I02", "Door Keeper purpose is explained", onboarding_copy.contains("Door Keeper") and onboarding_copy.contains("guardian policy") and onboarding_copy.contains("deterministic rules"), "copy assertion + rendered frame", "ONBOARDING_STEPS and 01-onboarding.png", "Comprehension is inferred from concise wording.")
-	var actual_copy := ["BUILD", "SIMULATE", "EXPERIENCE", "INSPECT", "IMPROVE", "WASD", "Press R", "Press 1–5", "E records", "B pins", "C compares", "offline", "Press H", "Press G"]
+	_check("I02", "Door Keeper research purpose is explained", onboarding_copy.contains("Door Keeper") and onboarding_copy.contains("research question") and onboarding_copy.contains("evidence"), "copy assertion + rendered frame", "ONBOARDING_STEPS and 01-onboarding.png", "Comprehension is inferred from concise wording.")
+	var actual_copy := ["BUILD", "SIMULATE", "EXPERIENCE", "INSPECT", "IMPROVE", "WASD", "Press R", "Press 1–5", "E records", "B pins", "C compares", "offline", "Notebook", "Knowledge Graph", "Research XP"]
 	_check("I03", "Onboarding describes the real loop and controls", _contains_all(onboarding_copy, actual_copy), "copy assertion", "All five stages and documented control tokens are present", "Does not measure user recall.")
 
 	_send_key(presentation, KEY_ESCAPE)
@@ -45,6 +45,7 @@ func _run() -> void:
 	for keycode in [KEY_ENTER, KEY_RIGHT, KEY_ENTER, KEY_RIGHT]:
 		_send_key(presentation, keycode)
 	_check("I05", "Help reopens and keyboard completes onboarding", reopened and not presentation._ux.onboarding_visible and presentation._ux.onboarding_completed, "scripted key input", "H reopened step 1; Enter/Right completed four cards", "Uses direct Godot input events.")
+	_send_key(presentation, KEY_ENTER)
 
 	_send_key(presentation, KEY_G)
 	var guide_started := presentation._ux.guide_active and presentation._ux.guide_step == 1 and presentation._ux.guide_progress_text() == "2/7"
@@ -99,6 +100,8 @@ func _run() -> void:
 	_send_key(presentation, KEY_ESCAPE)
 	var dismissed := not presentation._ux.guide_active
 	_send_key(presentation, KEY_G)
+	_send_key(presentation, KEY_ENTER)
+	_send_key(presentation, KEY_G)
 	var restarted := presentation._ux.guide_active and presentation._ux.guide_step == 0
 	for keycode in [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5]:
 		_send_key(presentation, keycode)
@@ -125,6 +128,7 @@ func _run() -> void:
 
 	var feedback_fixture := Presentation.new()
 	feedback_fixture._ux.onboarding_skip()
+	feedback_fixture._research_engine.lock_hypothesis()
 	_send_key(feedback_fixture, KEY_5)
 	_send_key(feedback_fixture, KEY_E)
 	var recorded_feedback := feedback_fixture._feedback_message
@@ -132,8 +136,8 @@ func _run() -> void:
 	var pinned_feedback := feedback_fixture._feedback_message
 	_send_key(feedback_fixture, KEY_C)
 	var compared_feedback := feedback_fixture._feedback_message
-	_check("I20", "Record, pin, compare actions give feedback", recorded_feedback.contains("recorded") and pinned_feedback.contains("pinned") and compared_feedback.contains("recorded evidence"), "scripted Improve input + feedback", "E=recorded, B=pinned, C=ready from recorded evidence", "Duration is state-tested, not timed by a user.")
-	_check("I21", "Baseline and comparison availability are explicit", feedback_fixture._experiment_manager.baseline_experiment_id == 1 and feedback_fixture._latest_comparison.get("ok", false) and _source_contains_all(["Baseline: %s", "#%d PINNED", "[UNAVAILABLE]", "[AVAILABLE]"]), "state + visible source assertion", "Pinned baseline and comparison map to explicit text states", "Rendered available state is in 04-comparison.png.")
+	_check("I20", "Record, pin, compare actions give feedback", recorded_feedback.contains("recorded") and pinned_feedback.contains("pinned") and compared_feedback.contains("Evidence classified"), "scripted Improve input + feedback", "E=recorded, B=pinned, C=classified from recorded evidence", "Duration is state-tested, not timed by a user.")
+	_check("I21", "Baseline and notebook availability are explicit", feedback_fixture._experiment_manager.baseline_experiment_id == 1 and feedback_fixture._latest_comparison.get("ok", false) and feedback_fixture._research_engine.notebook.entries.size() == 1 and _source_contains_all(["Baseline %s", "RESEARCH NOTEBOOK", "Investigations recorded"]), "state + visible source assertion", "Pinned baseline and notebook entry map to explicit text states", "Rendered available state is in 04-comparison.png.")
 
 	var presentation_source := FileAccess.get_file_as_string("res://game/presentation/main.gd")
 	_check("I22", "Navigation uses marker and numbered shortcut", presentation_source.contains("active_marker := \">\"") and presentation_source.contains("%s %d %s") and presentation_source.contains("MODES  1–5"), "source assertion + rendered frames", "Active tab has > marker, number, and label", "No OCR; frame is inspected separately.")
@@ -154,7 +158,7 @@ func _run() -> void:
 	_check("I26", "Optional GPT cannot alter simulation", mock_result.get("provider") == "mock_gpt_5_6" and snapshot_before_mock == JSON.stringify(presentation._simulation.get_experiment_snapshot()), "mock adapter boundary", "Synthetic GPT output left snapshot byte-identical", "No hosted request is made.")
 
 	var routes_fixture := Presentation.new()
-	for keycode in [KEY_ESCAPE, KEY_H, KEY_ESCAPE, KEY_G, KEY_ESCAPE, KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_E, KEY_B, KEY_C, KEY_R, KEY_Q]:
+	for keycode in [KEY_ESCAPE, KEY_H, KEY_ESCAPE, KEY_ENTER, KEY_G, KEY_ESCAPE, KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_E, KEY_B, KEY_C, KEY_R, KEY_Q]:
 		_send_key(routes_fixture, keycode)
 	_check("I27", "Primary keyboard routes have no modal trap", not routes_fixture._ux.onboarding_visible and not routes_fixture._ux.guide_active and routes_fixture._mode_index == 4 and routes_fixture._audience_index == 1 and routes_fixture._simulation.simulation_tick == 0, "scripted key route", "Esc/H/G/1-5/E/B/C/R/Q completed responsively", "WASD is covered by G-001 deterministic input tests.")
 

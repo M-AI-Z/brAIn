@@ -7,8 +7,14 @@ inspect structured decision evidence, and improve the design.
 The project is being prepared for the OpenAI Build Week Devpost hackathon in the
 Education category. Its single initial vertical slice is **The Door Keeper**:
 a learner can configure, challenge, inspect, compare, and refine a guard agent
-at a doorway. G-003A adds concise first-use Help and a state-driven canonical
-experiment guide while retaining the deterministic G-001/G-002 foundation.
+at a doorway. G-004 adds The Curiosity Engine: every investigation starts with
+a prediction, reveals evidence before explanation, records discoveries in a
+persistent notebook, and expands an evidence-earned Knowledge Graph.
+
+**brAIn doesn't reward being right. It rewards learning why.** Research XP is
+earned only for completing a new investigation, comparing evidence, and first
+concept unlocks. It is not spendable currency, and repeated clicks or elapsed
+time earn nothing.
 
 ## Judge quick start
 
@@ -24,9 +30,12 @@ agent testable. Learners edit its policy, predict behavior, challenge it in a
 room, inspect structured observations and scores, then replay the same evidence
 under a changed configuration.
 
-The canonical result is intentionally simple and causal: at the same roughly
-350 px observation point, Balanced observes while Overprotective warns because
-its warning range is larger. Generated wording does not decide either outcome.
+The canonical investigation asks whether Overprotective will warn earlier than
+Balanced. Players choose or write a hypothesis before simulation. At the same
+route, Balanced warns around 300 px and Overprotective around 420 px because its
+warning range is larger. The result is classified from evidence—even an
+incorrect hypothesis becomes a useful notebook discovery. Generated wording
+does not decide any outcome.
 
 ## Codex and GPT-5.6 contribution
 
@@ -90,7 +99,7 @@ the configured main scene for two frames.
 
 The launch should show a branded top-down room with a cyan player, amber
 guardian, protected red doorway, and five workflow modes. It prints
-`brAIn G-003A demo UX launched`. The headless check verifies startup but
+`brAIn G-004 Curiosity Engine launched`. The headless check verifies startup but
 not movement or visual readability.
 
 ### Controls and scenario
@@ -106,16 +115,21 @@ not movement or visual readability.
   without conflicting with WASD movement.
 - **Improve:** `E` saves a run, `B` pins the latest baseline, and `C` compares.
 - **Help:** `H` reopens the four-step first-use guide; `Esc` skips it.
-- **Guided experiment:** `G` starts the Balanced-to-Overprotective route; `Esc`
-  dismisses it. Progress advances only from recorded application state.
+- **Research question:** `Y` cycles hypotheses, `T` writes a custom prediction,
+  and `Enter` locks it before evidence collection.
+- **Investigation:** `G` starts the Balanced-to-Overprotective route or opens
+  the next question after a recorded investigation; `Esc` dismisses guidance.
+- **Research Lab:** in Improve, `I` shows the current investigation, `N` opens
+  the persistent Research Notebook, and `K` opens the Knowledge Graph.
 
 ### Canonical demo route
 
-Start the guide with `G`: test Balanced until it warns, inspect the evidence,
+After onboarding, choose or write a hypothesis and press `Enter`, then start the
+investigation with `G`. Test Balanced until it warns, inspect the evidence,
 record with `E`, pin with `B`, apply Overprotective, replay, then record and
-compare with `C`. At the same 350 px observation, Balanced observes while
-Overprotective warns because its warning threshold is larger. The comparison
-explains that recorded policy change without generated text controlling outcomes.
+compare with `C`. Improve shows measured evidence before the outcome label and
+conclusion. `N` confirms the persistent notebook entry; `K` shows the unlocked
+concepts. The result always recommends one controlled next experiment.
 
 ### Local and optional guide modes
 
@@ -157,6 +171,7 @@ From the repository root:
 & 'C:\Users\User\Downloads\Godot_v4.6.3-stable_win64.exe\Godot_v4.6.3-stable_win64_console.exe' --headless --rendering-method gl_compatibility --path . --script res://tests/run_g001_tests.gd
 & 'C:\Users\User\Downloads\Godot_v4.6.3-stable_win64.exe\Godot_v4.6.3-stable_win64_console.exe' --headless --rendering-method gl_compatibility --path . --script res://tests/run_g002_tests.gd
 & 'C:\Users\User\Downloads\Godot_v4.6.3-stable_win64.exe\Godot_v4.6.3-stable_win64_console.exe' --headless --rendering-method gl_compatibility --path . --script res://tests/run_g003a_tests.gd
+& 'C:\Users\User\Downloads\Godot_v4.6.3-stable_win64.exe\Godot_v4.6.3-stable_win64_console.exe' --headless --rendering-method gl_compatibility --path . --script res://tests/run_g004_tests.gd
 pwsh -NoProfile -File tools/validate.ps1
 # Windows PowerShell alternative:
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/validate.ps1
@@ -164,7 +179,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/validate.ps1
 
 The Godot commands exercise G-001 regressions plus configuration validation,
 configured replay, evidence, explanations, concepts, provider fallback, and
-experiment comparisons. The repository command checks required structure,
+experiment comparisons. G-004 additionally verifies hypothesis classifications,
+non-punitive XP, idempotency, persistence, concept unlocks, and next experiments.
+The repository command checks required structure,
 domain/presentation boundaries, documentation
 invariants, registers, forbidden secret files, network code, and undeclared
 media. No API key or network connection is used.

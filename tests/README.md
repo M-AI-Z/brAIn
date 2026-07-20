@@ -52,3 +52,25 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/run-godot-checks.ps1 -
 ```
 
 It is excluded from the Windows export and has no production entry point.
+
+Run the deterministic G-004 Curiosity Engine suite headlessly:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File tools/run-godot-checks.ps1 -Check G004
+```
+
+It verifies the pre-evidence question/hypothesis contract, all three outcome
+classifications, non-punitive and idempotent XP, complete notebook fields,
+local persistence, concept unlocks, custom hypotheses, and one next experiment.
+
+The bounded G-004 rendered audit drives the real application through public
+Godot input, completes a deliberately contradicted investigation, captures the
+evidence-first result, Notebook, Knowledge Graph, and restored notebook, then
+removes its test-only persistence file:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File tools/run-godot-checks.ps1 -Check G004Interaction
+```
+
+Its seven ignored 1280x720 captures and 20-check JSON report are written to
+`.godot/g004-interaction`. Both G-004 drivers are excluded from export.

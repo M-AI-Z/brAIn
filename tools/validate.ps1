@@ -48,11 +48,16 @@ $requiredFiles = @(
   'game/learning/explanation_service.gd',
   'game/learning/experiment_record.gd',
   'game/learning/experiment_manager.gd',
+  'game/learning/research_engine.gd',
+  'game/learning/research_notebook.gd',
+  'game/learning/knowledge_graph.gd',
   'tests/run_g001_tests.gd',
   'tests/run_g002_tests.gd',
   'tests/run_g003a_tests.gd',
   'tests/run_g003a_interaction_checks.gd',
   'tests/run_g003b_demo_driver.gd',
+  'tests/run_g004_tests.gd',
+  'tests/run_g004_interaction_checks.gd',
   'export_presets.cfg',
   'tools/run-godot-checks.ps1',
   'tools/build-windows-release.ps1',
@@ -76,13 +81,15 @@ $requiredFiles = @(
   'docs/GOALS/G-003A-demo-ux-onboarding.md',
   'docs/GOALS/G-003A-interaction-validation.md',
   'docs/GOALS/G-003B-submission-readiness.md',
+  'docs/GOALS/G-004-curiosity-engine.md',
   'docs/JUDGE_TESTING.md',
   'docs/DEVPOST_SUBMISSION.md',
   'docs/VIDEO_SCRIPT.md',
   'docs/SUBMISSION_HANDOFF.md',
   'docs/DECISIONS/0002-g002-evidence-first-learning-boundary.md',
   'docs/DECISIONS/0003-g002-bounded-experiment-records.md',
-  'docs/DECISIONS/0004-g003a-state-observed-guide.md'
+  'docs/DECISIONS/0004-g003a-state-observed-guide.md',
+  'docs/DECISIONS/0005-g004-evidence-earned-progression.md'
 )
 
 $requiredDirectories = @(
@@ -120,7 +127,7 @@ if ($script:Failures.Count -eq 0) {
   }
   Test-Requirement ($entryScript -match 'DRAFT.*APPLIED|DRAFT') 'Brain Builder must visibly distinguish draft and applied configuration.'
   Test-Requirement ($entryScript -match 'LOCAL.*OFFLINE') 'Presentation must identify the default local/offline provider.'
-  foreach ($g003aCopy in @('FIRST-TIME GUIDE', 'GUIDED EXPERIMENT', 'UNAPPLIED EDITS', 'Comparison:', 'HELP  H', 'GUIDE  G', 'EDUCATIONAL EXPLANATION')) {
+  foreach ($g003aCopy in @('FIRST-TIME GUIDE', 'GUIDED EXPERIMENT', 'UNAPPLIED EDITS', 'HELP  H', 'RESEARCH  G', 'EDUCATIONAL EXPLANATION')) {
     Test-Requirement ($entryScript -match [regex]::Escape($g003aCopy)) "G-003A presentation is missing required UX copy: $g003aCopy"
   }
   Test-Requirement ($entryScript -match 'active_marker.*>') 'Active navigation state must have a non-colour marker.'
@@ -200,8 +207,30 @@ if ($script:Failures.Count -eq 0) {
     Test-Requirement ($conceptDetector -match $conceptField) "Learning concept detector is missing: $conceptField"
   }
 
+  $researchEngine = Get-RepositoryText 'game/learning/research_engine.gd'
+  foreach ($researchMarker in @('CANONICAL_QUESTION', 'set_custom_hypothesis', 'hypothesis_locked', 'complete_investigation', 'Supported', 'Partially Supported', 'Contradicted by Evidence', 'evidence', 'next_experiment')) {
+    Test-Requirement ($researchEngine -match [regex]::Escape($researchMarker)) "G-004 research engine is missing: $researchMarker"
+  }
+  Test-Requirement ($researchEngine -match 'useful discovery, not a failure') 'Contradicted hypotheses must receive explicit non-punitive language.'
+  Test-Requirement ($researchEngine -notmatch '(?m)^extends (Node|Node2D|Control|CharacterBody)') 'Research engine must remain presentation-independent.'
+
+  $researchNotebook = Get-RepositoryText 'game/learning/research_notebook.gd'
+  foreach ($notebookMarker in @('MAX_ENTRIES := 50', 'XP_INVESTIGATION := 20', 'XP_EVIDENCE_COMPARISON := 10', 'XP_CONCEPT_UNLOCK := 5', 'research_question', 'hypothesis', 'evidence', 'conclusion', 'concepts', 'next_experiment', 'already_recorded', 'save_to_path', 'load_from_path')) {
+    Test-Requirement ($researchNotebook -match [regex]::Escape($notebookMarker)) "G-004 notebook is missing: $notebookMarker"
+  }
+  $knowledgeGraph = Get-RepositoryText 'game/learning/knowledge_graph.gd'
+  foreach ($conceptId in @('hypothesis_testing', 'threshold_sensitivity', 'controlled_comparison', 'overprotective_behavior', 'under_protective_behavior', 'conflicting_priorities', 'memory_effect')) {
+    Test-Requirement ($knowledgeGraph -match [regex]::Escape($conceptId)) "G-004 Knowledge Graph is missing node: $conceptId"
+  }
+  foreach ($presentationMarker in @('RESEARCH QUESTION', 'PREDICT BEFORE YOU TEST', 'WRITE YOUR OWN', 'EVIDENCE  [OBSERVED BEFORE EXPLANATION]', 'RESEARCH NOTEBOOK', 'KNOWLEDGE GRAPH', 'NEXT EXPERIMENT', 'Research XP')) {
+    Test-Requirement ($entryScript -match [regex]::Escape($presentationMarker)) "G-004 presentation is missing: $presentationMarker"
+  }
+  $g004EvidencePosition = $entryScript.IndexOf('EVIDENCE  [OBSERVED BEFORE EXPLANATION]')
+  $g004OutcomePosition = if ($g004EvidencePosition -ge 0) { $entryScript.IndexOf('OUTCOME  %s', $g004EvidencePosition) } else { -1 }
+  Test-Requirement ($g004EvidencePosition -ge 0 -and $g004OutcomePosition -gt $g004EvidencePosition) 'G-004 result must define evidence before outcome explanation.'
+
   $experimentRecord = Get-RepositoryText 'game/learning/experiment_record.gd'
-  foreach ($experimentField in @('experiment_id', 'deterministic_sequence_id', 'configuration', 'initial_state', 'state_transitions', 'final_guardian_state', 'warning_count', 'block_count', 'reached_protected_area', 'detected_learning_concepts', 'explanation_provider', 'deterministic_seed', 'randomness_used')) {
+  foreach ($experimentField in @('experiment_id', 'deterministic_sequence_id', 'configuration', 'initial_state', 'state_transitions', 'final_guardian_state', 'warning_count', 'block_count', 'reached_protected_area', 'first_warning_evidence', 'first_block_evidence', 'detected_learning_concepts', 'explanation_provider', 'deterministic_seed', 'randomness_used')) {
     Test-Requirement ($experimentRecord -match $experimentField) "Experiment record is missing required field: $experimentField"
   }
   $experimentManager = Get-RepositoryText 'game/learning/experiment_manager.gd'
@@ -239,6 +268,16 @@ if ($script:Failures.Count -eq 0) {
   Test-Requirement ($g003aInteraction -match 'frame_post_draw') 'G-003A interaction audit must capture rendered frames.'
   Test-Requirement ($g003aInteraction -match '1280, 720') 'G-003A interaction audit must validate 1280x720.'
 
+  $g004Tests = Get-RepositoryText 'tests/run_g004_tests.gd'
+  foreach ($coverage in @('question_and_hypothesis', 'outcome_classifications', 'notebook_xp_and_idempotency', 'knowledge_graph', 'persistence', 'custom_hypothesis')) {
+    Test-Requirement ($g004Tests -match [regex]::Escape($coverage)) "G-004 deterministic tests are missing coverage: $coverage"
+  }
+  $g004Interaction = Get-RepositoryText 'tests/run_g004_interaction_checks.gd'
+  foreach ($interactionId in 1..20) {
+    Test-Requirement ($g004Interaction -match ('"R{0:d2}"' -f $interactionId)) ("G-004 rendered audit is missing R{0:d2}." -f $interactionId)
+  }
+  Test-Requirement ($g004Interaction -match 'g004-rendered-notebook') 'G-004 rendered audit must isolate its persistence fixture.'
+
   $godotHelper = Get-RepositoryText 'tools/run-godot-checks.ps1'
   Test-Requirement ($godotHelper -match '_console\.exe') 'Godot automation helper must select the console executable.'
   Test-Requirement ($godotHelper -match "EditorImport.*--headless.*--editor.*--path.*--quit") 'Godot helper must use the approved headless editor/import command.'
@@ -246,6 +285,8 @@ if ($script:Failures.Count -eq 0) {
   Test-Requirement ($godotHelper -match "G002.*--headless.*--rendering-method.*gl_compatibility") 'Presentation integration test must remain headless and force Compatibility rendering.'
   Test-Requirement ($godotHelper -match "G003A.*--headless.*--rendering-method.*gl_compatibility") 'G-003A UX tests must remain headless and force Compatibility rendering.'
   Test-Requirement ($godotHelper -match "G003AInteraction.*--rendering-method.*gl_compatibility.*run_g003a_interaction_checks") 'G-003A rendered audit must force Compatibility and use the bounded interaction script.'
+  Test-Requirement ($godotHelper -match "G004.*--headless.*--rendering-method.*gl_compatibility.*run_g004_tests") 'G-004 domain tests must remain headless and force Compatibility.'
+  Test-Requirement ($godotHelper -match "G004Interaction.*--rendering-method.*gl_compatibility.*run_g004_interaction_checks") 'G-004 rendered audit must force Compatibility and use its bounded script.'
 
   $exportPreset = Get-RepositoryText 'export_presets.cfg'
   Test-Requirement ($exportPreset -match 'name="Windows Desktop"') 'Release preset must define Windows Desktop.'

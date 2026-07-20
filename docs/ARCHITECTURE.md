@@ -85,4 +85,20 @@ guide observes those facts but cannot mutate simulation or provider state.
 This keeps first-use/demo guidance outside the deterministic core and avoids a
 general tutorial framework, persistence backend, network dependency, or hidden
 rule changes. Structural tests run it without attaching a presentation node to
-the scene tree; human Compatibility validation remains authoritative for layout.
+the scene tree; bounded Compatibility-rendered frame capture validates layout.
+
+## G-004 Curiosity Engine boundary
+
+`research_engine.gd` consumes two immutable experiment records plus their
+deterministic comparison. It owns the active question, player-authored or
+selected hypothesis, exact outcome vocabulary, evidence-derived conclusion,
+and one next-experiment recommendation. It cannot step or configure the
+simulation.
+
+`research_notebook.gd` is a bounded local ledger. It persists at most 50
+completed investigations to `user://research_notebook.json`, awards idempotent
+learning-only XP, and records unlocked concept IDs. `knowledge_graph.gd` is a
+seven-node Door Keeper catalog whose unlock candidates come only from recorded
+concept evidence and controlled comparison—not presentation clicks or model
+text. The presentation may render and navigate these records, but simulation
+truth remains upstream and unchanged.

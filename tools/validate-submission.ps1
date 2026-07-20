@@ -90,7 +90,7 @@ $voiceoverWords = @([regex]::Matches($voiceoverText, "[A-Za-z0-9]+(?:[-'][A-Za-z
 if ($voiceoverWords -gt 350) {
   throw "Video narration is too long for its bounded 2:55 route: $voiceoverWords words."
 }
-if ($videoRows[-1] -notmatch '^\| 2:52.*2:55 \|') {
+if ($videoRows[-1] -notmatch '^\| \d:\d{2}.*2:55 \|') {
   throw 'Video script does not end at the documented 2:55 maximum.'
 }
 

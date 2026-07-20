@@ -11,7 +11,7 @@ accounts, identity, consent, or publication authority.
    `testing@devpost.com` and `build-week-event@openai.com`.
 4. Upload or attach `builds/brAIn-windows-x64.zip` somewhere judges can access
    free of charge through the end of judging; verify the downloaded SHA-256 is
-   `1f1f09572a04f43c106a21615b7311f9f7cc792289b2ee86ab1dda8d90ff0729`.
+   `739ea8f2e0d5b48ee3af00881514b91e588ae8943952f9b2a0669ef7235b6891`.
 5. Paste `docs/DEVPOST_SUBMISSION.md` into the Devpost form, add the repository,
    build, and public YouTube URLs, and enter entrant/team identity details.
 6. Review eligibility and official rules, accept the required terms, choose the

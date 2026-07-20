@@ -22,3 +22,4 @@ trade-off.
 - `0002-g002-evidence-first-learning-boundary.md`
 - `0003-g002-bounded-experiment-records.md`
 - `0004-g003a-state-observed-guide.md`
+- `0005-g004-evidence-earned-progression.md`

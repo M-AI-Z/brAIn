@@ -20,7 +20,7 @@ if ($exitCode -ne 0) {
   exit $exitCode
 }
 $logText = Get-Content -Raw -LiteralPath $logPath
-if ($logText -notmatch 'brAIn G-003A demo UX launched') {
+if ($logText -notmatch 'brAIn G-004 Curiosity Engine launched') {
   throw 'Exported build did not print the expected main-scene launch marker.'
 }
 if ($logText -match 'SCRIPT ERROR|WARNING:|ERROR:') {

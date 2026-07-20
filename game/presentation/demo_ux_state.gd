@@ -6,14 +6,14 @@ extends RefCounted
 
 const ONBOARDING_STEPS: Array[Dictionary] = [
 	{
-		"title": "Design the Door Keeper",
-		"body": "You design a guardian policy, then test how its thresholds and scores affect a protected doorway.",
-		"hint": "The guardian follows deterministic rules. You do not control its decisions directly.",
+		"title": "Enter the research lab",
+		"body": "Start with a research question and commit to a hypothesis before the Door Keeper reveals any experimental evidence.",
+		"hint": "Being contradicted is not failure. brAIn rewards learning why the evidence differed from your prediction.",
 	},
 	{
-		"title": "Use the five-stage loop",
-		"body": "BUILD a brain, SIMULATE it, EXPERIENCE its behavior, INSPECT the evidence, then IMPROVE one setting.",
-		"hint": "Press 1–5 to open each stage. Press H later to reopen Help.",
+		"title": "Investigate through the five-stage loop",
+		"body": "BUILD a brain, SIMULATE it, EXPERIENCE its behavior, INSPECT evidence first, then IMPROVE your explanation.",
+		"hint": "Press 1–5 for stages. The Research Lab records questions, hypotheses, evidence, conclusions, concepts, and XP.",
 	},
 	{
 		"title": "Challenge the policy",
@@ -21,9 +21,9 @@ const ONBOARDING_STEPS: Array[Dictionary] = [
 		"hint": "In Inspect, Q changes Student, Teacher, and Professional explanations.",
 	},
 	{
-		"title": "Run a controlled comparison",
-		"body": "In Improve, E records a run, B pins the baseline, and C compares a later run. Local explanations work offline.",
-		"hint": "Press G for the optional Balanced → Overprotective guide. ENTER starts; ESC skips.",
+		"title": "Turn evidence into new questions",
+		"body": "In Improve, E records evidence, B pins a baseline, and C compares a replay. N opens the Notebook; K opens the Knowledge Graph. Local explanations work offline.",
+		"hint": "Each investigation unlocks concepts, earns learning-only Research XP, and recommends one controlled next experiment.",
 	},
 ]
 
@@ -91,25 +91,25 @@ func observe_guide(context: Dictionary) -> bool:
 	var completed_title := str(GUIDE_STEPS[guide_step]["title"])
 	if guide_step >= GUIDE_STEPS.size() - 1:
 		guide_complete = true
-		guide_feedback = "Guide complete: compare recorded threshold effects."
+		guide_feedback = "Evidence logged. Review the threshold effects."
 		return true
 	guide_step += 1
-	guide_feedback = "%s complete. Next: %s." % [completed_title, GUIDE_STEPS[guide_step]["title"]]
+	guide_feedback = "%s logged. Next: %s." % [completed_title, GUIDE_STEPS[guide_step]["title"]]
 	return true
 
 
 func guide_content() -> Dictionary:
 	if guide_complete:
 		return {
-			"title": "Experiment complete",
-			"instruction": "Read the comparison conclusion: changed policy settings caused the recorded behavior difference.",
+			"title": "Investigation recorded",
+			"instruction": "Read evidence before the outcome label, then open Notebook or Knowledge and choose the next experiment.",
 		}
 	return GUIDE_STEPS[guide_step].duplicate(true)
 
 
 func guide_progress_text() -> String:
 	if guide_complete:
-		return "7/7 COMPLETE"
+		return "7/7 RECORDED"
 	return "%d/7" % (guide_step + 1)
 
 

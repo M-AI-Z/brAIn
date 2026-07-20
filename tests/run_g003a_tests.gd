@@ -79,6 +79,7 @@ func _test_guide_requires_real_state() -> void:
 func _test_canonical_guide_completion() -> void:
 	var presentation := Presentation.new()
 	presentation._ux.onboarding_skip()
+	_unlock_research(presentation)
 	_send_key(presentation, KEY_G)
 	_expect(presentation._ux.guide_step == 1, "Guide did not confirm the applied Balanced profile.")
 
@@ -138,6 +139,7 @@ func _test_balanced_overprotective_same_evidence_difference() -> void:
 func _test_edited_and_applied_state() -> void:
 	var presentation := Presentation.new()
 	presentation._ux.onboarding_skip()
+	_unlock_research(presentation)
 	_send_key(presentation, KEY_1)
 	_expect(not presentation._has_unapplied_edits(), "Fresh draft does not match the applied brain.")
 	_send_key(presentation, KEY_RIGHT)
@@ -157,6 +159,7 @@ func _test_edited_and_applied_state() -> void:
 func _test_feedback_and_availability_states() -> void:
 	var presentation := Presentation.new()
 	presentation._ux.onboarding_skip()
+	_unlock_research(presentation)
 	_send_key(presentation, KEY_R)
 	_expect(presentation._feedback_message.contains("Applied brain preserved"), "Reset feedback omits preservation behavior.")
 	_send_key(presentation, KEY_5)
@@ -173,7 +176,7 @@ func _test_feedback_and_availability_states() -> void:
 	_expect(presentation._feedback_message.contains("pinned"), "Baseline pin lacks feedback.")
 	_send_key(presentation, KEY_C)
 	_expect(presentation._latest_comparison.get("ok", false), "Comparison did not become available.")
-	_expect(presentation._feedback_message.contains("recorded evidence"), "Comparison feedback is not evidence-oriented.")
+	_expect(presentation._feedback_message.contains("Evidence classified"), "Comparison feedback is not evidence-oriented.")
 	_send_key(presentation, KEY_1)
 	_send_key(presentation, KEY_BACKSPACE)
 	_expect(presentation._feedback_message.contains("defaults restored"), "Restore Defaults lacks feedback.")
@@ -208,6 +211,7 @@ func _test_keyboard_escape_routes_prevent_traps() -> void:
 	_send_key(presentation, KEY_H)
 	_expect(presentation._ux.onboarding_visible, "H could not reopen Help.")
 	_send_key(presentation, KEY_ESCAPE)
+	_unlock_research(presentation)
 	_send_key(presentation, KEY_G)
 	_expect(presentation._ux.guide_active, "G could not start the guide.")
 	_send_key(presentation, KEY_ESCAPE)
@@ -230,6 +234,7 @@ func _test_visible_copy_avoids_prohibited_claims() -> void:
 func _canonical_comparison_json() -> String:
 	var presentation := Presentation.new()
 	presentation._ux.onboarding_skip()
+	_unlock_research(presentation)
 	_send_key(presentation, KEY_5)
 	presentation._simulation.player_position = Simulation.GUARDED_AREA_POSITION + Vector2(-250.0, 0.0)
 	presentation._simulation.step(Vector2.ZERO)
@@ -246,6 +251,10 @@ func _canonical_comparison_json() -> String:
 	var result := JSON.stringify(presentation._latest_comparison)
 	presentation.free()
 	return result
+
+
+func _unlock_research(presentation) -> void:
+	presentation._research_engine.lock_hypothesis()
 
 
 func _send_key(presentation, keycode: Key) -> void:

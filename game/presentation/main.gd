@@ -9,6 +9,7 @@ const BrainConfiguration := preload("res://game/simulation/brain_configuration.g
 const ConceptDetector := preload("res://game/learning/learning_concept_detector.gd")
 const ExplanationService := preload("res://game/learning/explanation_service.gd")
 const ExperimentManager := preload("res://game/learning/experiment_manager.gd")
+const ResearchEngine := preload("res://game/learning/research_engine.gd")
 const DemoUXState := preload("res://game/presentation/demo_ux_state.gd")
 
 const VIEWPORT_SIZE := Vector2(1280.0, 720.0)
@@ -40,7 +41,12 @@ var _audience_index := 0
 var _explanation_service := ExplanationService.new()
 var _experiment_manager := ExperimentManager.new()
 var _latest_comparison: Dictionary = {}
-var _improve_notice := "Save a run, then pin it as the baseline."
+var _improve_notice := "Record comparable evidence for your investigation."
+var _research_engine := ResearchEngine.new()
+var research_notebook_path := "user://research_notebook.json"
+var _research_view_index := 0
+var _research_text_entry := false
+var _research_text_buffer := ""
 var _ux := DemoUXState.new()
 var _feedback_message := "LOCAL OFFLINE [ACTIVE] • GPT-5.6 [UNAVAILABLE]"
 var _feedback_ticks := 240
@@ -51,13 +57,14 @@ const AUDIENCE_KEY := KEY_Q
 
 
 func _ready() -> void:
-	print("brAIn G-003A demo UX launched")
+	_research_engine.load_notebook(research_notebook_path)
+	print("brAIn G-004 Curiosity Engine launched")
 	_observe_guide()
 	queue_redraw()
 
 
 func _physics_process(_delta: float) -> void:
-	if not _ux.onboarding_visible and (_mode_index == 1 or _mode_index == 2):
+	if not _ux.onboarding_visible and not _research_engine.requires_hypothesis() and (_mode_index == 1 or _mode_index == 2):
 		_simulation.step(_read_player_input())
 		_observe_guide()
 	if _reset_notice_ticks > 0:
@@ -77,7 +84,7 @@ func _handle_key_event(event: InputEventKey) -> bool:
 	if _ux.onboarding_visible:
 		if event.keycode == KEY_ENTER or event.keycode == KEY_KP_ENTER or event.keycode == KEY_RIGHT:
 			_ux.onboarding_next()
-			_set_feedback("Onboarding complete." if not _ux.onboarding_visible else "Onboarding step %d of 4." % (_ux.onboarding_step + 1))
+			_set_feedback("Research briefing ready." if not _ux.onboarding_visible else "Research briefing %d of 4." % (_ux.onboarding_step + 1))
 			return true
 		if event.keycode == KEY_ESCAPE:
 			_ux.onboarding_skip()
@@ -88,9 +95,18 @@ func _handle_key_event(event: InputEventKey) -> bool:
 		_ux.onboarding_reopen()
 		_set_feedback("Help reopened.")
 		return true
+	if _research_engine.requires_hypothesis():
+		_handle_research_prompt_key(event)
+		return true
 	if event.keycode == KEY_G:
+		if _research_engine.investigation_complete:
+			_research_engine.begin_canonical_question()
+			_latest_comparison = {}
+			_research_view_index = 0
+			_set_feedback("New research question opened. State a hypothesis before testing.")
+			return true
 		_ux.start_guide()
-		_set_feedback("Guided experiment started.")
+		_set_feedback("Investigation route started. Gather comparable evidence.")
 		_observe_guide()
 		return true
 	if event.keycode == KEY_ESCAPE and _ux.guide_active:
@@ -121,6 +137,18 @@ func _handle_key_event(event: InputEventKey) -> bool:
 		_set_feedback(builder_feedback)
 		return true
 	elif _mode_index == 4:
+		if event.keycode == KEY_I:
+			_research_view_index = 0
+			_set_feedback("Investigation evidence opened.")
+			return true
+		if event.keycode == KEY_N:
+			_research_view_index = 1
+			_set_feedback("Persistent Research Notebook opened.")
+			return true
+		if event.keycode == KEY_K:
+			_research_view_index = 2
+			_set_feedback("Knowledge Graph opened.")
+			return true
 		_handle_improve_key(event)
 		var improve_feedback := _feedback_message
 		_observe_guide()
@@ -140,11 +168,13 @@ func _draw() -> void:
 	_draw_feedback()
 	if _ux.onboarding_visible:
 		_draw_onboarding()
+	elif _research_engine.requires_hypothesis():
+		_draw_research_prompt()
 
 
 func _draw_header() -> void:
 	_text("brAIn", Vector2(80.0, 58.0), 34, COLOR_TEXT)
-	_text("THE DOOR KEEPER  /  BRAIN BUILDER + LEARNING INSPECTOR", Vector2(80.0, 88.0), 16, COLOR_ACCENT)
+	_text("THE CURIOSITY ENGINE  /  DOOR KEEPER RESEARCH LAB", Vector2(80.0, 88.0), 16, COLOR_ACCENT)
 	for index in MODES.size():
 		var tab_rect := Rect2(80.0 + index * 164.0, 96.0, 156.0, 24.0)
 		draw_rect(tab_rect, Color("17304a") if index == _mode_index else Color("0b1728"))
@@ -349,30 +379,86 @@ func _draw_inspector_panel() -> void:
 
 
 func _draw_improve_panel() -> void:
-	_panel_background("IMPROVE / COMPARE", "concepts + saved experiments")
-	var concepts := ConceptDetector.detect(_simulation.active_configuration, _simulation.get_experiment_snapshot())
-	var y := 183.0
-	for concept in concepts:
-		_text("• %s" % concept["title"], Vector2(956.0, y), 13, COLOR_ACCENT)
-		y += 25.0
-		_draw_wrapped_text(str(concept["student_explanation"]), Vector2(966.0, y), 266.0, 10, COLOR_MUTED, 2)
-		y += 38.0
-		if y > 390.0:
-			break
-	_text(_improve_notice, Vector2(956.0, 412.0), 10, COLOR_ACCENT)
-	_text("E save run   B pin latest", Vector2(956.0, 434.0), 12, COLOR_TEXT)
-	_text("C compare latest to baseline", Vector2(956.0, 456.0), 12, COLOR_TEXT)
-	var baseline_text := "none" if _experiment_manager.baseline_experiment_id < 0 else "#%d PINNED" % _experiment_manager.baseline_experiment_id
-	_text("Saved: %d/20   Baseline: %s" % [_experiment_manager.experiments.size(), baseline_text], Vector2(956.0, 483.0), 12, COLOR_ACCENT if _experiment_manager.baseline_experiment_id >= 0 else COLOR_MUTED)
-	_text("Comparison: %s" % ("[AVAILABLE]" if _latest_comparison.get("ok", false) else "[UNAVAILABLE]"), Vector2(956.0, 501.0), 10, COLOR_TEXT)
-	if bool(_latest_comparison.get("ok", false)):
-		_text("Δ warnings %d  blocks %d  transitions %d" % [_latest_comparison["warning_count_delta"], _latest_comparison["block_count_delta"], _latest_comparison["transition_count_delta"]], Vector2(956.0, 519.0), 11, COLOR_ACCENT)
-		_text("Changed settings: %d  outcome: %s" % [_latest_comparison["configuration_changes"].size(), "changed" if _latest_comparison["protected_area_outcome_changed"] else "same"], Vector2(956.0, 537.0), 10, COLOR_TEXT)
-		var transitions: Dictionary = _latest_comparison["changed_state_transitions"]
-		_text("BASE  %s" % _transition_summary(transitions["baseline"]), Vector2(956.0, 555.0), 10, COLOR_MUTED)
-		_text("TEST  %s" % _transition_summary(transitions["experiment"]), Vector2(956.0, 572.0), 10, COLOR_MUTED)
-		_draw_wrapped_text(str(_latest_comparison["educational_conclusion"]), Vector2(956.0, 590.0), 280.0, 10, COLOR_TEXT, 2)
+	_panel_background("RESEARCH LAB", "learning is the progression system")
+	_text("I INVESTIGATION   N NOTEBOOK   K KNOWLEDGE", Vector2(956.0, 172.0), 10, COLOR_ACCENT)
+	match _research_view_index:
+		1:
+			_draw_notebook_view()
+		2:
+			_draw_knowledge_view()
+		_:
+			_draw_investigation_view()
 	_text(_provider_status_text(), Vector2(956.0, 628.0), 9, COLOR_MUTED)
+
+
+func _draw_investigation_view() -> void:
+	var result: Dictionary = _research_engine.latest_result
+	if result.is_empty():
+		_text("RESEARCH QUESTION", Vector2(956.0, 203.0), 11, COLOR_MUTED)
+		_draw_wrapped_text(str(_research_engine.active_question["question"]), Vector2(956.0, 224.0), 270.0, 12, COLOR_TEXT, 3)
+		_text("HYPOTHESIS [LOCKED]", Vector2(956.0, 286.0), 11, COLOR_ACCENT)
+		_draw_wrapped_text(str(_research_engine.selected_hypothesis.get("text", "")), Vector2(956.0, 307.0), 270.0, 11, COLOR_TEXT, 3)
+		_text("EVIDENCE STATUS", Vector2(956.0, 376.0), 11, COLOR_MUTED)
+		_text(_improve_notice, Vector2(956.0, 397.0), 10, COLOR_ACCENT)
+		_text("E record run   B pin baseline", Vector2(956.0, 433.0), 11, COLOR_TEXT)
+		_text("C compare + close investigation", Vector2(956.0, 454.0), 11, COLOR_TEXT)
+		var baseline_text := "none" if _experiment_manager.baseline_experiment_id < 0 else "#%d PINNED" % _experiment_manager.baseline_experiment_id
+		_text("Recorded %d/20   Baseline %s" % [_experiment_manager.experiments.size(), baseline_text], Vector2(956.0, 488.0), 11, COLOR_MUTED)
+		_text("Research XP is awarded only after", Vector2(956.0, 536.0), 10, COLOR_MUTED)
+		_text("evidence is compared and recorded.", Vector2(956.0, 553.0), 10, COLOR_MUTED)
+		return
+
+	var evidence: Dictionary = result["evidence"]
+	_text("QUESTION", Vector2(956.0, 202.0), 10, COLOR_MUTED)
+	_draw_wrapped_text(str(result["research_question"]), Vector2(956.0, 220.0), 270.0, 10, COLOR_TEXT, 2)
+	_text("HYPOTHESIS", Vector2(956.0, 259.0), 10, COLOR_MUTED)
+	_draw_wrapped_text(str(result["hypothesis"]["text"]), Vector2(956.0, 277.0), 270.0, 10, COLOR_TEXT, 2)
+	_text("EVIDENCE  [OBSERVED BEFORE EXPLANATION]", Vector2(956.0, 318.0), 9, COLOR_ACCENT)
+	_text("Balanced  %s at %.1f px" % [evidence["baseline_action"], evidence["baseline_warning_distance"]], Vector2(956.0, 338.0), 10, COLOR_TEXT)
+	_text("Test      %s at %.1f px" % [evidence["experiment_action"], evidence["experiment_warning_distance"]], Vector2(956.0, 356.0), 10, COLOR_TEXT)
+	_text("OUTCOME  %s" % result["outcome_classification"], Vector2(956.0, 385.0), 11, _outcome_color(str(result["outcome_classification"])))
+	_draw_wrapped_text(str(result["conclusion"]), Vector2(956.0, 408.0), 270.0, 9, COLOR_TEXT, 4)
+	_text("NOTEBOOK  +%d XP   TOTAL %d XP" % [result["research_xp_awarded"], result["research_xp_total"]], Vector2(956.0, 481.0), 10, COLOR_ACCENT)
+	_text("CONCEPTS  %d recorded" % result["concepts"].size(), Vector2(956.0, 501.0), 10, COLOR_TEXT)
+	_text("NEXT EXPERIMENT", Vector2(956.0, 529.0), 10, COLOR_MUTED)
+	_draw_wrapped_text(str(result["next_experiment"]), Vector2(956.0, 547.0), 270.0, 9, COLOR_TEXT, 3)
+
+
+func _draw_notebook_view() -> void:
+	var notebook = _research_engine.notebook
+	_text("RESEARCH NOTEBOOK   %d XP" % notebook.research_xp, Vector2(956.0, 205.0), 12, COLOR_ACCENT)
+	_text("Investigations recorded: %d/50" % notebook.entries.size(), Vector2(956.0, 228.0), 10, COLOR_MUTED)
+	var entry := notebook.latest_entry()
+	if entry.is_empty():
+		_draw_wrapped_text("No conclusion is recorded yet. Compare evidence to record an investigation; an unsupported hypothesis earns the same investigation XP.", Vector2(956.0, 270.0), 270.0, 11, COLOR_TEXT, 5)
+		return
+	_text("LATEST  %s" % entry["outcome_classification"], Vector2(956.0, 265.0), 11, _outcome_color(str(entry["outcome_classification"])))
+	_text("QUESTION", Vector2(956.0, 293.0), 10, COLOR_MUTED)
+	_draw_wrapped_text(str(entry["research_question"]), Vector2(956.0, 311.0), 270.0, 10, COLOR_TEXT, 2)
+	_text("HYPOTHESIS", Vector2(956.0, 355.0), 10, COLOR_MUTED)
+	_draw_wrapped_text(str(entry["hypothesis"]["text"]), Vector2(956.0, 373.0), 270.0, 10, COLOR_TEXT, 2)
+	_text("EVIDENCE", Vector2(956.0, 416.0), 10, COLOR_MUTED)
+	var evidence: Dictionary = entry["evidence"]
+	_text("%.1f px vs %.1f px warning trigger" % [evidence["baseline_warning_distance"], evidence["experiment_warning_distance"]], Vector2(956.0, 434.0), 10, COLOR_TEXT)
+	_text("CONCEPTS  %d   XP +%d" % [entry["concepts"].size(), entry["research_xp_awarded"]], Vector2(956.0, 461.0), 10, COLOR_ACCENT)
+	_text("CONCLUSION", Vector2(956.0, 489.0), 10, COLOR_MUTED)
+	_draw_wrapped_text(str(entry["conclusion"]), Vector2(956.0, 507.0), 270.0, 9, COLOR_TEXT, 5)
+
+
+func _draw_knowledge_view() -> void:
+	var nodes := _research_engine.knowledge_nodes()
+	_text("KNOWLEDGE GRAPH  %d/%d UNLOCKED" % [_research_engine.notebook.unlocked_concept_ids.size(), nodes.size()], Vector2(956.0, 204.0), 11, COLOR_ACCENT)
+	var y := 230.0
+	for node in nodes:
+		var unlocked := bool(node["unlocked"])
+		_text("%s %s" % ["[UNLOCKED]" if unlocked else "[LOCKED]", node["title"]], Vector2(956.0, y), 10, COLOR_TEXT if unlocked else COLOR_MUTED)
+		y += 17.0
+		if unlocked:
+			_draw_wrapped_text(str(node["summary"]), Vector2(966.0, y), 260.0, 8, COLOR_MUTED, 2)
+		else:
+			var prerequisites: Array = node["prerequisites"]
+			_text("requires: %s" % ("record an investigation" if prerequisites.is_empty() else ", ".join(prerequisites)), Vector2(966.0, y), 8, COLOR_MUTED)
+		y += 34.0
 
 
 func _draw_controls() -> void:
@@ -380,7 +466,7 @@ func _draw_controls() -> void:
 	_text("RESET  R", Vector2(310.0, 683.0), 15, COLOR_TEXT)
 	_text("MODES  1–5", Vector2(440.0, 683.0), 13, COLOR_TEXT)
 	_text("HELP  H", Vector2(565.0, 683.0), 13, COLOR_TEXT)
-	_text("GUIDE  G", Vector2(660.0, 683.0), 13, COLOR_TEXT)
+	_text("RESEARCH  G", Vector2(660.0, 683.0), 13, COLOR_TEXT)
 	_text("AUDIENCE  Q", Vector2(765.0, 683.0), 13, COLOR_TEXT)
 	if _reset_notice_ticks > 0:
 		_text("SIMULATION RESET", Vector2(700.0, 88.0), 15, COLOR_ACCENT)
@@ -452,6 +538,67 @@ func _draw_feedback() -> void:
 	_text(_feedback_message, feedback_rect.position + Vector2(12.0, 22.0), 11, COLOR_TEXT)
 
 
+func _handle_research_prompt_key(event: InputEventKey) -> void:
+	if _research_text_entry:
+		if event.keycode == KEY_ESCAPE:
+			_research_text_entry = false
+			_research_text_buffer = ""
+			_set_feedback("Custom hypothesis cancelled; choose or write another prediction.")
+		elif event.keycode == KEY_BACKSPACE:
+			_research_text_buffer = _research_text_buffer.left(maxi(0, _research_text_buffer.length() - 1))
+		elif event.keycode == KEY_ENTER or event.keycode == KEY_KP_ENTER:
+			if _research_engine.set_custom_hypothesis(_research_text_buffer) and _research_engine.lock_hypothesis():
+				_research_text_entry = false
+				_improve_notice = "Hypothesis locked before evidence collection."
+				_set_feedback("Custom hypothesis recorded. Begin the investigation with G.")
+			else:
+				_set_feedback("Write a hypothesis between 3 and 140 characters.")
+		elif event.unicode >= 32 and event.unicode <= 126 and _research_text_buffer.length() < 140:
+			_research_text_buffer += char(event.unicode)
+		queue_redraw()
+		return
+	if event.keycode == KEY_Y:
+		_research_engine.cycle_hypothesis()
+		_set_feedback("Prediction changed; no evidence has been revealed.")
+	elif event.keycode == KEY_T:
+		_research_text_entry = true
+		_research_text_buffer = ""
+		_set_feedback("Write a custom prediction, then press Enter.")
+	elif event.keycode == KEY_ENTER or event.keycode == KEY_KP_ENTER:
+		if _research_engine.lock_hypothesis():
+			_improve_notice = "Hypothesis locked before evidence collection."
+			_set_feedback("Hypothesis recorded. Begin the investigation with G.")
+	queue_redraw()
+
+
+func _draw_research_prompt() -> void:
+	draw_rect(Rect2(Vector2.ZERO, VIEWPORT_SIZE), Color(0.02, 0.04, 0.08, 0.92))
+	var modal := Rect2(160.0, 135.0, 960.0, 450.0)
+	draw_rect(modal, Color("0d1729"))
+	draw_rect(modal, COLOR_ACCENT, false, 2.0)
+	_text("RESEARCH QUESTION  •  PREDICT BEFORE YOU TEST", Vector2(205.0, 182.0), 14, COLOR_ACCENT)
+	_draw_wrapped_text(str(_research_engine.active_question["question"]), Vector2(205.0, 223.0), 870.0, 24, COLOR_TEXT, 3)
+	_text("YOUR HYPOTHESIS", Vector2(205.0, 322.0), 12, COLOR_MUTED)
+	var hypothesis_text := _research_text_buffer + ("_" if _research_text_entry else "") if _research_text_entry else str(_research_engine.selected_hypothesis.get("text", ""))
+	draw_rect(Rect2(205.0, 340.0, 870.0, 92.0), Color("13243a"))
+	_draw_wrapped_text(hypothesis_text, Vector2(228.0, 374.0), 824.0, 16, COLOR_TEXT, 3)
+	if _research_text_entry:
+		_text("TYPE • ENTER LOCKS • ESC CANCELS", Vector2(205.0, 476.0), 13, COLOR_ACCENT)
+	else:
+		_text("Y  CHOOSE ANOTHER   T  WRITE YOUR OWN   ENTER  LOCK HYPOTHESIS", Vector2(205.0, 476.0), 13, COLOR_TEXT)
+	_text("Incorrect predictions are useful evidence. XP rewards completing the investigation, not being right.", Vector2(205.0, 528.0), 12, COLOR_MUTED)
+
+
+func _outcome_color(classification: String) -> Color:
+	match classification:
+		ResearchEngine.OUTCOME_SUPPORTED:
+			return COLOR_ACCENT
+		ResearchEngine.OUTCOME_PARTIAL:
+			return Color("ffd166")
+		_:
+			return Color("a78bfa")
+
+
 func _draw_onboarding() -> void:
 	draw_rect(Rect2(Vector2.ZERO, VIEWPORT_SIZE), Color(0.02, 0.04, 0.08, 0.90))
 	var modal := Rect2(190.0, 160.0, 900.0, 400.0)
@@ -508,6 +655,13 @@ func _experiment_profile(experiment_id: int) -> String:
 	return ""
 
 
+func _experiment_record(experiment_id: int) -> Dictionary:
+	for experiment in _experiment_manager.experiments:
+		if int(experiment["experiment_id"]) == experiment_id:
+			return experiment.duplicate(true)
+	return {}
+
+
 func _handle_builder_key(event: InputEventKey) -> void:
 	if event.keycode == KEY_UP:
 		_builder_selection = wrapi(_builder_selection - 1, 0, BrainConfiguration.PARAMETER_ORDER.size())
@@ -544,25 +698,44 @@ func _handle_builder_key(event: InputEventKey) -> void:
 
 
 func _handle_improve_key(event: InputEventKey) -> void:
-	if event.keycode == KEY_E:
+	if event.keycode == KEY_E and _research_engine.investigation_complete:
+		_improve_notice = "Open a new research question with G before recording another run."
+		_set_feedback("No evidence added: begin the next investigation with G.")
+	elif event.keycode == KEY_E:
 		var experiment := _experiment_manager.save("Run %d" % (_experiment_manager.experiments.size() + 1), _simulation.get_experiment_snapshot())
-		_improve_notice = "Saved run #%d. Press B to pin it." % experiment["experiment_id"]
-		_set_feedback("Experiment #%d recorded." % experiment["experiment_id"])
+		_improve_notice = "Evidence run #%d recorded. Pin or compare it." % experiment["experiment_id"]
+		_set_feedback("Evidence run #%d recorded for this investigation." % experiment["experiment_id"])
 	elif event.keycode == KEY_B and not _experiment_manager.experiments.is_empty():
 		var baseline_id: int = _experiment_manager.experiments[-1]["experiment_id"]
 		_experiment_manager.pin_baseline(baseline_id)
-		_improve_notice = "Pinned baseline #%d." % baseline_id
-		_set_feedback("Baseline #%d pinned." % baseline_id)
+		_improve_notice = "Baseline evidence #%d pinned." % baseline_id
+		_set_feedback("Baseline evidence #%d pinned for controlled replay." % baseline_id)
 	elif event.keycode == KEY_B:
-		_improve_notice = "Record a run with E before pinning."
-		_set_feedback("Baseline unavailable • record a run first.")
+		_improve_notice = "Record evidence with E before pinning."
+		_set_feedback("Baseline unavailable: record an evidence run first.")
 	elif event.keycode == KEY_C and not _experiment_manager.experiments.is_empty():
 		_latest_comparison = _experiment_manager.compare(_experiment_manager.experiments[-1]["experiment_id"])
-		_improve_notice = "Comparison ready." if _latest_comparison.get("ok", false) else "Pin a baseline before comparing."
-		_set_feedback("Comparison ready from recorded evidence." if _latest_comparison.get("ok", false) else "Comparison unavailable • pin a baseline first.")
+		if _latest_comparison.get("ok", false):
+			var baseline := _experiment_record(int(_latest_comparison["baseline_id"]))
+			var target := _experiment_record(int(_latest_comparison["experiment_id"]))
+			var research_result := _research_engine.complete_investigation(baseline, target, _latest_comparison)
+			if bool(research_result.get("ok", false)):
+				_research_engine.save_notebook(research_notebook_path)
+				_research_view_index = 0
+				_improve_notice = "%s • notebook +%d XP" % [research_result["outcome_classification"], research_result["research_xp_awarded"]]
+				_set_feedback("Evidence classified and recorded. A new experiment is recommended.")
+			elif str(research_result.get("error", "")) == "already_completed":
+				_improve_notice = "Investigation already recorded; no repeat XP awarded."
+				_set_feedback("No repeat XP: begin a new question with G.")
+			else:
+				_improve_notice = "Comparable evidence could not close the investigation."
+				_set_feedback("Investigation remains open; inspect the recorded evidence.")
+		else:
+			_improve_notice = "Pin baseline evidence before comparing."
+			_set_feedback("Comparison needs pinned baseline evidence.")
 	elif event.keycode == KEY_C:
-		_improve_notice = "Record and pin a baseline before comparing."
-		_set_feedback("Comparison unavailable • no recorded experiment.")
+		_improve_notice = "Record and pin baseline evidence before comparing."
+		_set_feedback("Comparison unavailable: record and pin evidence first.")
 	queue_redraw()
 
 

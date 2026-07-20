@@ -7,6 +7,7 @@
 | G-002 | Door Keeper Brain Builder, inspector, offline explanations and comparisons | Complete (2026-07-20) |
 | G-003A | First-use onboarding, state-driven canonical guide, and demo UX clarity | Complete (2026-07-20); 30/30 autonomous interactions plus rendered evidence |
 | G-003B | Windows export, judge testing, video script, submission package, final audit | Complete (2026-07-20); all local evidence passed |
+| G-004 | Curiosity Engine: hypotheses, evidence outcomes, notebook, knowledge graph, learning XP | Complete (2026-07-20); 20/20 rendered acceptance checks |
 | G-003C+ | External publication/submission and post-hackathon work | Not started; outside current goal |
 | Later | Production GPT-5.6 transport (separate review/approval) | Unscheduled |
 

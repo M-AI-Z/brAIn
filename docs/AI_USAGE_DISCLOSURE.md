@@ -62,3 +62,14 @@ GPT-5.6 boundary is preserved: provider contract, bounded schema, validation,
 and mocks are present, but no hosted model call or production transport is
 claimed. External YouTube, repository-permission, Session-ID, identity, and
 Devpost submission actions remain human-controlled.
+
+## G-004 update
+
+Codex was used to design and implement the bounded Curiosity Engine: research
+question and choose-or-write hypothesis gate, deterministic evidence
+classification, non-punitive learning-only XP, local persistent notebook,
+seven-node Knowledge Graph, next-experiment recommendation, public-input tests,
+and Compatibility-rendered evidence. A rendered audit exposed no production
+layout defect; one source-order test helper was corrected and rerun. No hosted
+model call, network transport, external media, dependency, account, telemetry,
+currency, loot, or broader scenario system was added.

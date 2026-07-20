@@ -12,4 +12,7 @@
 7. Ship an honest offline/no-API fallback with the same underlying evidence.
 8. Bound and reset user-created agents; deny arbitrary system/network access.
 9. Reveal complexity progressively and keep corrective feedback actionable.
-10. Avoid abstractions not required by G-000 or G-001.
+10. Reward curiosity, evidence, comparison, and understanding—not correctness,
+    clicking, elapsed time, currencies, loot, or inventory.
+11. Make every completed investigation produce one meaningful next experiment.
+12. Avoid abstractions outside the active bounded Door Keeper goal.

@@ -144,6 +144,8 @@ func get_experiment_snapshot() -> Dictionary:
 		"warning_count": warning_count,
 		"block_count": block_count,
 		"reached_protected_area": reached_protected_area,
+		"first_warning_evidence": _first_decision_for_action(GuardianPolicy.ACTION_WARN),
+		"first_block_evidence": _first_decision_for_action(GuardianPolicy.ACTION_BLOCK),
 		"latest_evidence": get_latest_decision(),
 	}
 
@@ -152,6 +154,13 @@ func get_latest_decision() -> Dictionary:
 	if decision_records.is_empty():
 		return {}
 	return decision_records[-1].duplicate(true)
+
+
+func _first_decision_for_action(action: String) -> Dictionary:
+	for record in decision_records:
+		if str(record.get("selected_action", "")) == action:
+			return record.duplicate(true)
+	return {}
 
 
 func _apply_guardian_action(action: String) -> void:
