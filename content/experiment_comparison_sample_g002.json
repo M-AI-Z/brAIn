@@ -1,0 +1,16 @@
+{
+  "baseline_id": 1,
+  "experiment_id": 2,
+  "configuration_changes": {
+    "warning_range": {"before": 300.0, "after": 190.0}
+  },
+  "changed_state_transitions": {
+    "baseline": [{"from_state":"observe","to_state":"warn","reason_code":"player_inside_warning_range"}],
+    "experiment": [{"from_state":"observe","to_state":"idle","reason_code":"applicable_scores_below_confidence"}]
+  },
+  "warning_count_delta": -1,
+  "block_count_delta": 0,
+  "transition_count_delta": 0,
+  "protected_area_outcome_changed": false,
+  "educational_conclusion": "Lowering the warning range delayed when warning could apply; compare the recorded transitions and warning count."
+}

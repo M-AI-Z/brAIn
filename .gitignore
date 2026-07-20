@@ -1,0 +1,23 @@
+# Godot generated state
+.godot/
+
+# Godot export output
+builds/
+*.pck
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+
+# Editor and operating-system files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Temporary output
+tmp/
+*.log

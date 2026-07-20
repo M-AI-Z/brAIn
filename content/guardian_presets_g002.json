@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "presets": [
+    {"profile_name":"Balanced Guardian","observation_range":480.0,"warning_range":300.0,"blocking_range":150.0,"warning_priority":0.75,"blocking_priority":1.0,"confidence_threshold":0.35,"remember_intrusion":false},
+    {"profile_name":"Overprotective Guardian","observation_range":580.0,"warning_range":420.0,"blocking_range":240.0,"warning_priority":1.1,"blocking_priority":1.3,"confidence_threshold":0.2,"remember_intrusion":true},
+    {"profile_name":"Easily Distracted Guardian","observation_range":360.0,"warning_range":190.0,"blocking_range":80.0,"warning_priority":0.45,"blocking_priority":0.75,"confidence_threshold":0.65,"remember_intrusion":false}
+  ]
+}

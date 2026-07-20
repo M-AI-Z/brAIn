@@ -1,0 +1,27 @@
+{
+  "input": {
+    "audience": "Student",
+    "provider": "local_template",
+    "evidence": {
+      "distance_to_guarded_area": 250.0,
+      "selected_action": "issue_warning",
+      "selected_score": 0.75,
+      "reason_code": "player_inside_warning_range",
+      "candidate_scores": {
+        "hold_post": 0.1,
+        "observe_player": 0.4,
+        "issue_warning": 0.75,
+        "move_to_block": 0.0,
+        "return_to_post": 0.0
+      },
+      "active_configuration": {"confidence_threshold": 0.35},
+      "randomness_used": false
+    }
+  },
+  "output": {
+    "ok": true,
+    "provider": "local_template",
+    "fallback_used": false,
+    "text": "The player was 250.0 px from the protected door, so the guardian policy chose issue_warning. The recorded rule was player_inside_warning_range. Its 0.75 score passed the 0.35 confidence setting."
+  }
+}
