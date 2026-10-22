@@ -18,6 +18,34 @@ earned only for completing a new investigation, comparing evidence, and first
 concept unlocks. It is not spendable currency, and repeated clicks or elapsed
 time earn nothing.
 
+## Gameplay and investigation
+
+The Door Keeper: configure a guardian, predict its behaviour, then test the prediction and inspect the evidence.
+
+<img src="docs/media/01-playable-environment.png" alt="brAIn Experience view showing the cyan player, amber guardian and protected doorway, with the Balanced Guardian in WARN state." width="1280">
+
+**Playable environment.** The Balanced Guardian warns as the player approaches the protected doorway; the displayed distance is 296 px.
+
+<details>
+<summary>Decision Inspector — observations, scores and selected action</summary>
+
+<img src="docs/media/02-decision-inspector.png" alt="brAIn Learning Inspector showing the observed player position, decision scores, thresholds and the selected issue_warning action." width="1280">
+
+The same decision is inspectable: `issue_warning` scores 0.75 versus 0.40 for `observe_player`. Recorded observations and thresholds precede the local educational explanation.
+
+</details>
+
+<details>
+<summary>Knowledge Graph — learning from recorded experiments</summary>
+
+<img src="docs/media/03-knowledge-graph.png" alt="brAIn Knowledge Graph showing five of seven concepts unlocked after a recorded comparison of guardian presets." width="1280">
+
+Five of seven concepts are unlocked after recording and comparing the Balanced and Overprotective presets. Progress comes from the recorded investigation.
+
+</details>
+
+Captured from the implemented G006 source state on 22 October 2026 using Godot 4.6.3 stable in Compatibility mode. The core runs offline; the visible hosted-provider indicator remains unavailable. The preset comparison changes several policy parameters. These images demonstrate implemented features, not validated learning outcomes.
+
 ## Judge quick start
 
 The fastest path is the packaged Windows x86-64 build. Extract

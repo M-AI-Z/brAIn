@@ -404,7 +404,12 @@ if ($script:Failures.Count -eq 0) {
   $suspectedSecrets = @($textFiles | Select-String -Pattern $secretPattern)
   Test-Requirement ($suspectedSecrets.Count -eq 0) 'Likely hard-coded secret assignment detected.'
 
-  $registeredMedia = @('game\assets\brain-icon.svg')
+  $registeredMedia = @(
+    'game\assets\brain-icon.svg',
+    'docs\media\01-playable-environment.png',
+    'docs\media\02-decision-inspector.png',
+    'docs\media\03-knowledge-graph.png'
+  )
   $externalMedia = @(Get-ChildItem -LiteralPath $RepositoryRoot -Recurse -File | Where-Object {
     $_.FullName -notmatch '[\\/]\.git[\\/]' -and
     $_.FullName -notmatch '[\\/]\.godot[\\/]' -and
